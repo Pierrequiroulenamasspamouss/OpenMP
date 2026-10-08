@@ -459,7 +459,7 @@ namespace Kampai.UI.View
 		private void OnMarketplaceDisableClicked()
 		{
 			global::Kampai.Game.MarketplaceDefinition marketplaceDefinition = definitionService.Get<global::Kampai.Game.MarketplaceDefinition>();
-			if (playerService.GetQuantity(global::Kampai.Game.StaticItem.LEVEL_ID) < marketplaceDefinition.LevelGate)
+			if (marketplaceDefinition != null && playerService.GetQuantity(global::Kampai.Game.StaticItem.LEVEL_ID) < marketplaceDefinition.LevelGate)
 			{
 				string type = localService.GetString("MarketplaceUnlock", marketplaceDefinition.LevelGate);
 				popupMessageSignal.Dispatch(type, global::Kampai.UI.View.PopupMessageType.NORMAL);

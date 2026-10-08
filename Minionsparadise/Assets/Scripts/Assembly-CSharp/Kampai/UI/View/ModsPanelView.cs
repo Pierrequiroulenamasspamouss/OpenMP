@@ -27,5 +27,9 @@ namespace Kampai.UI.View
 		[global::UnityEngine.Header("Dynamic Chat")]
 		public global::UnityEngine.GameObject chatItemPrefab;
 		public global::UnityEngine.Transform chatItemsContainer;
+
+		[global::UnityEngine.Header("Procedural Mod Buttons")]
+		public global::UnityEngine.Transform buttonsContainer;
+		public global::UnityEngine.GameObject buttonPrefab;
 	}
 }

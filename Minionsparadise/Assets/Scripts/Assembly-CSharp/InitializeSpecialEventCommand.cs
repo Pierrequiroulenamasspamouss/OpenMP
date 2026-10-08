@@ -19,24 +19,30 @@ public class InitializeSpecialEventCommand : global::strange.extensions.command.
 
 	public override void Execute()
 	{
+		bool xmasOverride = global::UnityEngine.PlayerPrefs.GetInt("xmas_event_override", 0) == 1;
 		foreach (global::Kampai.Game.SpecialEventItemDefinition item in definitionService.GetAll<global::Kampai.Game.SpecialEventItemDefinition>())
 		{
 			if (!ValidateEvent(item))
 			{
-				break;
+				continue;
 			}
 			global::Kampai.Game.SpecialEventItem firstInstanceByDefinitionId = playerService.GetFirstInstanceByDefinitionId<global::Kampai.Game.SpecialEventItem>(item.ID);
-			logger.Info("Resolving special event {0}:{1}", item.LocalizedKey, firstInstanceByDefinitionId);
-			if (item.IsActive)
+			logger.Info("Resolving special event {0}:{1} (xmasOverride={2})", item.LocalizedKey, firstInstanceByDefinitionId, xmasOverride);
+			bool active = item.IsActive || xmasOverride;
+			if (active)
 			{
 				if (firstInstanceByDefinitionId != null)
 				{
-					if (firstInstanceByDefinitionId.HasEnded)
+					if (firstInstanceByDefinitionId.HasEnded && !xmasOverride)
 					{
 						endSpecialEventSignal.Dispatch(item);
 					}
 					else
 					{
+						if (firstInstanceByDefinitionId.HasEnded && xmasOverride)
+						{
+							firstInstanceByDefinitionId.HasEnded = false;
+						}
 						restoreSpecialEventSignal.Dispatch(item);
 					}
 				}

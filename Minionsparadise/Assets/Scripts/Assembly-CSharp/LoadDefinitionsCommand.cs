@@ -52,9 +52,17 @@ public class LoadDefinitionsCommand : global::strange.extensions.command.impl.Co
 		else
 		{
 			string jsonPath = defData.Path;
-			if (string.IsNullOrEmpty(jsonPath))
+			if (string.IsNullOrEmpty(jsonPath) || !global::System.IO.File.Exists(jsonPath))
 			{
-				throw new global::System.ArgumentException("LoadDefinitionsCommand: neither json content nor path to file is specified");
+				global::UnityEngine.TextAsset fallbackAsset = global::UnityEngine.Resources.Load("definitions") as global::UnityEngine.TextAsset;
+				if (fallbackAsset != null && !string.IsNullOrEmpty(fallbackAsset.text))
+				{
+					logger.Warning("LoadDefinitionsCommand: Definitions file missing at path '{0}', using Resources definitions fallback.", jsonPath);
+					routineRunner.StartAsyncConditionTask(() => DeserializeDefinitionsFromJsonString(fallbackAsset.text), OnDeserializationSuccess);
+					logger.EventStop("LoadDefinitionsCommand.Execute");
+					return;
+				}
+				throw new global::System.ArgumentException("LoadDefinitionsCommand: neither json content nor path to file is specified, and Resources fallback failed");
 			}
 			bool needsJsonParse = true;
 			string binaryDefinitionsPath = global::Kampai.Game.DefinitionService.GetBinaryDefinitionsPath();
@@ -236,24 +244,10 @@ public class LoadDefinitionsCommand : global::strange.extensions.command.impl.Co
 				logger.Warning("FORCED JSON LOADING: Automatically appending missing closing brace on Android.");
 				jsonText += "}";
 			}
-			bool success = DeserializeDefinitionsFromJsonString(jsonText);
-			if (!success || definitionService.Get<global::Kampai.Game.SpecialEventItemDefinition>(110000) == null)
-			{
-				global::UnityEngine.TextAsset textAsset = global::UnityEngine.Resources.Load("definitions") as global::UnityEngine.TextAsset;
-				if (textAsset != null)
-				{
-					success = DeserializeDefinitionsFromJsonString(textAsset.text);
-				}
-			}
-			return success;
+			return DeserializeDefinitionsFromJsonString(jsonText);
 		}
 		catch (global::System.Exception e)
 		{
-			global::UnityEngine.TextAsset textAsset = global::UnityEngine.Resources.Load("definitions") as global::UnityEngine.TextAsset;
-			if (textAsset != null)
-			{
-				return DeserializeDefinitionsFromJsonString(textAsset.text);
-			}
 			HandleDefinitionFileOpenError(e);
 			return false;
 		}

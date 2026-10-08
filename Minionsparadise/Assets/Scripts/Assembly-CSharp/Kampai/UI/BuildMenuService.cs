@@ -169,20 +169,24 @@ namespace Kampai.UI
 				return false;
 			}
 
-			// In offline mode: event buildings are always disabled
-			if (userSessionService != null && userSessionService.IsOffline)
+			bool isEventOrLimited = IsLimitedBuildingID(storeDef.ReferencedDefID) || storeDef.SpecialEventID > 0 || storeDef.Type == global::Kampai.Game.StoreItemType.SpecialEvent;
+			int limitedOverride = global::UnityEngine.PlayerPrefs.GetInt("limited_buildings_override", 0);
+
+			if (isEventOrLimited)
 			{
-				if (IsLimitedBuildingID(storeDef.ReferencedDefID) || storeDef.SpecialEventID > 0 || storeDef.Type == global::Kampai.Game.StoreItemType.SpecialEvent)
+				if (limitedOverride != 1)
 				{
-					return false;
+					// If override is off, only show if player already owns it
+					global::System.Collections.Generic.ICollection<global::Kampai.Game.Building> owned = playerService.GetByDefinitionId<global::Kampai.Game.Building>(storeDef.ReferencedDefID);
+					return owned != null && owned.Count > 0;
 				}
 			}
 
 			bool flag = true;
 			int unlockedQuantityOfID = playerService.GetUnlockedQuantityOfID(storeDef.ReferencedDefID);
-			if (storeDef.OnlyShowIfUnlocked || IsLimitedBuildingID(storeDef.ReferencedDefID) || storeDef.SpecialEventID > 0 || storeDef.Type == global::Kampai.Game.StoreItemType.SpecialEvent)
+			if (storeDef.OnlyShowIfUnlocked || isEventOrLimited)
 			{
-				flag = unlockedQuantityOfID > 0;
+				flag = (isEventOrLimited && limitedOverride == 1) || (unlockedQuantityOfID > 0);
 			}
 			global::System.Collections.Generic.ICollection<global::Kampai.Game.Building> byDefinitionId = playerService.GetByDefinitionId<global::Kampai.Game.Building>(storeDef.ReferencedDefID);
 			int count = byDefinitionId.Count;
@@ -210,12 +214,12 @@ namespace Kampai.UI
 
 			// Check date-based availability (Sales/Events)
 			bool isOnSale = storeDef.IsOnSale(global::UnityEngine.Application.platform, timeService, localeService, logger);
-			if (!isOnSale && count == 0)
+			if (!isOnSale && count == 0 && (!isEventOrLimited || limitedOverride != 1))
 			{
 				return false;
 			}
 
-			if (storeDef.SpecialEventID > 0 && flag)
+			if (storeDef.SpecialEventID > 0 && flag && (!isEventOrLimited || limitedOverride != 1))
 			{
 				global::Kampai.Game.SpecialEventItemDefinition definition;
 				bool flag2 = definitionService.TryGet<global::Kampai.Game.SpecialEventItemDefinition>(storeDef.SpecialEventID, out definition);

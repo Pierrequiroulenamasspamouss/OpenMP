@@ -3,6 +3,10 @@ public static class MarketplaceUtil
 	public static int GetPremiumSlotCost(global::Kampai.Game.IDefinitionService definitionService, global::Kampai.Game.IPlayerService playerService)
 	{
 		global::Kampai.Game.MarketplaceDefinition marketplaceDefinition = definitionService.Get<global::Kampai.Game.MarketplaceDefinition>();
+		if (marketplaceDefinition == null)
+		{
+			return 0;
+		}
 		global::System.Collections.Generic.ICollection<global::Kampai.Game.MarketplaceSaleSlot> byDefinitionId = playerService.GetByDefinitionId<global::Kampai.Game.MarketplaceSaleSlot>(1000008096);
 		return byDefinitionId.Count * marketplaceDefinition.PremiumIncrementCost + marketplaceDefinition.PremiumInitialCost;
 	}

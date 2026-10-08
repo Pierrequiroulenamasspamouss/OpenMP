@@ -57,6 +57,7 @@ namespace Kampai.Game
 				IsActive = global::System.Convert.ToBoolean(reader.Value);
 				break;
 			case "PAINTOVER":
+			case "PAINTOVERPREFAB":
 				reader.Read();
 				Paintover = global::Kampai.Util.ReaderUtil.ReadString(reader, converters);
 				break;

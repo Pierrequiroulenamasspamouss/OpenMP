@@ -9,7 +9,7 @@ namespace Kampai.UI.Controller
 
 		public override void Execute()
 		{
-			string storeUrl = "market://details?id=com.ea.gp.minions";
+			string storeUrl = "https://github.com/Pierrequiroulenamasspamouss/5-3-5p4-UP/releases";
 			ShowUnityDialog(storeUrl);
 		}
 
@@ -21,9 +21,9 @@ namespace Kampai.UI.Controller
 				string buttonText = eventArgs.ButtonText;
 				if (buttonText == "OK")
 				{
-					logger.Info("Going to store...");
+					logger.Info("Going to GitHub releases...");
 					NativeAlertManager.AlertClicked -= onClick;
-					global::UnityEngine.Application.OpenURL("market://details?id=com.ea.gp.minions");
+					global::UnityEngine.Application.OpenURL("https://github.com/Pierrequiroulenamasspamouss/5-3-5p4-UP/releases");
 				}
 			};
 			NativeAlertManager.AlertClicked += onClick;

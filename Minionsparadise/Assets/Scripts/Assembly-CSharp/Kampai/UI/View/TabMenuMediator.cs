@@ -49,7 +49,7 @@ namespace Kampai.UI.View
 		{
 			view.Init(setNewUnlockForBuildMenuSignal, removeUnlockForBuildMenuSignal);
 			addTabSignal.AddListener(AddStoreTab);
-			clearTabsSignal.AddListener(view.ClearTabs);
+			clearTabsSignal.AddListener(OnClearTabs);
 			moveTabSignal.AddListener(ShowMenu);
 			setBadgeForTabSignal.AddListener(SetBadgeForTab);
 			setNewUnlockForTabSignal.AddListener(SetUnlockForTab);
@@ -60,12 +60,18 @@ namespace Kampai.UI.View
 		public override void OnRemove()
 		{
 			addTabSignal.RemoveListener(AddStoreTab);
-			clearTabsSignal.RemoveListener(view.ClearTabs);
+			clearTabsSignal.RemoveListener(OnClearTabs);
 			moveTabSignal.RemoveListener(ShowMenu);
 			setBadgeForTabSignal.RemoveListener(SetBadgeForTab);
 			setNewUnlockForTabSignal.RemoveListener(SetUnlockForTab);
 			clearNewBuildTabCount.RemoveListener(SetClearForTab);
 			toggleStoreTabSignal.RemoveListener(ToggleStoreTab);
+		}
+
+		private void OnClearTabs()
+		{
+			lastTabClicked = global::Kampai.Game.StoreItemType.GrindCurrency;
+			view.ClearTabs();
 		}
 
 		internal void AddStoreTab(global::Kampai.UI.View.StoreTab tab)

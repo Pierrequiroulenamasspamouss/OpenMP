@@ -13,6 +13,10 @@ namespace Kampai.Game
 
 		public bool IsSpecialEventActive()
 		{
+			if (global::UnityEngine.PlayerPrefs.GetInt("xmas_event_override", 0) == 1)
+			{
+				return true;
+			}
 			if (userSessionService != null && userSessionService.IsOffline)
 			{
 				return false;

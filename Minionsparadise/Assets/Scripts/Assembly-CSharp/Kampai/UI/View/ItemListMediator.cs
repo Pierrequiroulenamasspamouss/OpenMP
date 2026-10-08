@@ -113,6 +113,9 @@ namespace Kampai.UI.View
 		[Inject]
 		public global::Kampai.UI.View.ToggleStoreTabSignal toggleStoreTabSignal { get; set; }
 
+		[Inject]
+		public global::Kampai.UI.View.ClearStoreTabsSignal clearTabsSignal { get; set; }
+
 		public override void OnRegister()
 		{
 			global::strange.extensions.injector.api.ICrossContextInjectionBinder injectionBinder = gameContext.injectionBinder;
@@ -142,6 +145,10 @@ namespace Kampai.UI.View
 			HorizontalDrag = new global::System.Collections.Generic.Queue<global::UnityEngine.Vector2>();
 			moveBaseMenuSignal.AddListener(BaseMenuMoved);
 			pauseSignal.AddListener(ResetIconDragState);
+			if (clearTabsSignal != null)
+			{
+				clearTabsSignal.AddListener(OnClearStoreTabs);
+			}
 		}
 
 		public override void OnRemove()
@@ -164,6 +171,10 @@ namespace Kampai.UI.View
 			sendBuildingToInventorySignal.RemoveListener(BuildingSentToInventory);
 			moveBaseMenuSignal.RemoveListener(BaseMenuMoved);
 			pauseSignal.RemoveListener(ResetIconDragState);
+			if (clearTabsSignal != null)
+			{
+				clearTabsSignal.RemoveListener(OnClearStoreTabs);
+			}
 		}
 
 		public void BaseMenuMoved(bool show)
@@ -374,7 +385,27 @@ namespace Kampai.UI.View
 
 		internal void AddStoreTab(global::Kampai.UI.View.StoreTab tab)
 		{
-			storeTabs.Add(tab.Type, tab);
+			if (storeTabs == null)
+			{
+				storeTabs = new global::System.Collections.Generic.Dictionary<global::Kampai.Game.StoreItemType, global::Kampai.UI.View.StoreTab>();
+			}
+			storeTabs[tab.Type] = tab;
+		}
+
+		private void OnClearStoreTabs()
+		{
+			if (isSubMenuOpen)
+			{
+				Close();
+			}
+			if (storeTabs != null)
+			{
+				storeTabs.Clear();
+			}
+			if (base.view != null)
+			{
+				base.view.ClearButtons();
+			}
 		}
 
 		internal void OnTabClicked(global::Kampai.Game.StoreItemType type, string localizedTitle)

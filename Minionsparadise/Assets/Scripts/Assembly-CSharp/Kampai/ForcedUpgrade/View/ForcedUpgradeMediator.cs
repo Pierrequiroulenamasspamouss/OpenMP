@@ -29,8 +29,8 @@ namespace Kampai.ForcedUpgrade.View
 
 		private void OnStoreClick()
 		{
-			logger.Debug("Going to the store!");
-			global::UnityEngine.Application.OpenURL("market://details?id=com.ea.gp.minions");
+			logger.Debug("Redirecting to GitHub releases!");
+			global::UnityEngine.Application.OpenURL("https://github.com/Pierrequiroulenamasspamouss/5-3-5p4-UP/releases");
 		}
 	}
 }

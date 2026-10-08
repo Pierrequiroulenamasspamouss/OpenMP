@@ -77,16 +77,138 @@ namespace Kampai.Util
 		{
 		}
 
+		private static bool s_channelCreated = false;
+
+		private static void EnsureNotificationChannel(global::UnityEngine.AndroidJavaObject context)
+		{
+			if (s_channelCreated || context == null) return;
+			try
+			{
+				using (global::UnityEngine.AndroidJavaClass versionClass = new global::UnityEngine.AndroidJavaClass("android.os.Build$VERSION"))
+				{
+					int sdkInt = versionClass.GetStatic<int>("SDK_INT");
+					if (sdkInt >= 26)
+					{
+						using (global::UnityEngine.AndroidJavaObject channel = new global::UnityEngine.AndroidJavaObject(
+							"android.app.NotificationChannel",
+							"game_notifications",
+							"Minions Paradise Notifications",
+							3))
+						{
+							channel.Call("setDescription", "Minions Paradise Game Reminders");
+							using (global::UnityEngine.AndroidJavaObject notifManager = context.Call<global::UnityEngine.AndroidJavaObject>("getSystemService", "notification"))
+							{
+								notifManager.Call("createNotificationChannel", channel);
+							}
+						}
+					}
+					if (sdkInt >= 33)
+					{
+						int check = context.Call<int>("checkSelfPermission", "android.permission.POST_NOTIFICATIONS");
+						if (check != 0)
+						{
+							context.Call("requestPermissions", new string[] { "android.permission.POST_NOTIFICATIONS" }, 101);
+						}
+					}
+				}
+				s_channelCreated = true;
+			}
+			catch (global::System.Exception ex)
+			{
+				global::UnityEngine.Debug.LogWarning("[NativeAndroid] Notification channel init: " + ex.Message);
+			}
+		}
+
 		public void ScheduleLocalNotification(string type, int secondsFromNow, string title, string text, string stackedTitle, string stackedText, string action, string sound, string launchImage, int badgeNumber)
 		{
+			try
+			{
+				using (global::UnityEngine.AndroidJavaClass unityPlayer = new global::UnityEngine.AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+				{
+					using (global::UnityEngine.AndroidJavaObject currentActivity = unityPlayer.GetStatic<global::UnityEngine.AndroidJavaObject>("currentActivity"))
+					{
+						if (currentActivity == null) return;
+						EnsureNotificationChannel(currentActivity);
+						if (type == "__init_channel__") return;
+
+						int notifId = string.IsNullOrEmpty(type) ? 1001 : global::System.Math.Abs(type.GetHashCode());
+						using (global::UnityEngine.AndroidJavaObject notifManager = currentActivity.Call<global::UnityEngine.AndroidJavaObject>("getSystemService", "notification"))
+						{
+							using (global::UnityEngine.AndroidJavaObject builder = new global::UnityEngine.AndroidJavaObject("android.app.Notification$Builder", currentActivity, "game_notifications"))
+							{
+								builder.Call<global::UnityEngine.AndroidJavaObject>("setContentTitle", title ?? "Minions Paradise");
+								builder.Call<global::UnityEngine.AndroidJavaObject>("setContentText", text ?? "");
+								builder.Call<global::UnityEngine.AndroidJavaObject>("setAutoCancel", true);
+
+								// Small icon from app info
+								using (global::UnityEngine.AndroidJavaObject appInfo = currentActivity.Call<global::UnityEngine.AndroidJavaObject>("getApplicationInfo"))
+								{
+									int iconResId = appInfo.Get<int>("icon");
+									if (iconResId <= 0) { iconResId = 17301651; } // android.R.drawable.sym_def_app_icon
+									builder.Call<global::UnityEngine.AndroidJavaObject>("setSmallIcon", iconResId);
+								}
+
+								using (global::UnityEngine.AndroidJavaObject notification = builder.Call<global::UnityEngine.AndroidJavaObject>("build"))
+								{
+									notifManager.Call("notify", notifId, notification);
+									global::UnityEngine.Debug.Log(string.Format("[NativeAndroid] Local notification posted: {0} ({1})", title, type));
+								}
+							}
+						}
+					}
+				}
+			}
+			catch (global::System.Exception ex)
+			{
+				global::UnityEngine.Debug.LogWarning("[NativeAndroid] ScheduleLocalNotification failed: " + ex.Message);
+			}
 		}
 
 		public void CancelLocalNotification(string type)
 		{
+			try
+			{
+				int notifId = string.IsNullOrEmpty(type) ? 1001 : global::System.Math.Abs(type.GetHashCode());
+				using (global::UnityEngine.AndroidJavaClass unityPlayer = new global::UnityEngine.AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+				{
+					using (global::UnityEngine.AndroidJavaObject currentActivity = unityPlayer.GetStatic<global::UnityEngine.AndroidJavaObject>("currentActivity"))
+					{
+						if (currentActivity == null) return;
+						using (global::UnityEngine.AndroidJavaObject notifManager = currentActivity.Call<global::UnityEngine.AndroidJavaObject>("getSystemService", "notification"))
+						{
+							notifManager.Call("cancel", notifId);
+							global::UnityEngine.Debug.Log(string.Format("[NativeAndroid] Local notification cancelled: {0}", type));
+						}
+					}
+				}
+			}
+			catch (global::System.Exception ex)
+			{
+				global::UnityEngine.Debug.LogWarning("[NativeAndroid] CancelLocalNotification failed: " + ex.Message);
+			}
 		}
 
 		public void CancelAllLocalNotifications()
 		{
+			try
+			{
+				using (global::UnityEngine.AndroidJavaClass unityPlayer = new global::UnityEngine.AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+				{
+					using (global::UnityEngine.AndroidJavaObject currentActivity = unityPlayer.GetStatic<global::UnityEngine.AndroidJavaObject>("currentActivity"))
+					{
+						if (currentActivity == null) return;
+						using (global::UnityEngine.AndroidJavaObject notifManager = currentActivity.Call<global::UnityEngine.AndroidJavaObject>("getSystemService", "notification"))
+						{
+							notifManager.Call("cancelAll");
+							global::UnityEngine.Debug.Log("[NativeAndroid] All local notifications cancelled");
+						}
+					}
+				}
+			}
+			catch (global::System.Exception ex)
+			{
+				global::UnityEngine.Debug.LogWarning("[NativeAndroid] CancelAllLocalNotifications failed: " + ex.Message);
+			}
 		}
 
 		public string GetDeviceLanguage()

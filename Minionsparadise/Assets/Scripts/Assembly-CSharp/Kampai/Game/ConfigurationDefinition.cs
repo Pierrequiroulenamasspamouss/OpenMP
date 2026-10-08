@@ -21,6 +21,9 @@ namespace Kampai.Game
 		public float minimumVersion { get; set; }
 
 		[global::Newtonsoft.Json.JsonProperty(NullValueHandling = global::Newtonsoft.Json.NullValueHandling.Ignore)]
+		public string latestVersion { get; set; }
+
+		[global::Newtonsoft.Json.JsonProperty(NullValueHandling = global::Newtonsoft.Json.NullValueHandling.Ignore)]
 		[global::Kampai.Util.Deserializer("ReaderUtil.ReadRateAppTriggerConfig")]
 		public global::System.Collections.Generic.Dictionary<global::Kampai.Game.ConfigurationDefinition.RateAppAfterEvent, bool> rateAppAfter { get; set; }
 
@@ -140,6 +143,10 @@ case global::Newtonsoft.Json.JsonToken.Comment:
 			case "MINIMUMVERSION":
 				reader.Read();
 				minimumVersion = global::System.Convert.ToSingle(reader.Value);
+				break;
+			case "LATESTVERSION":
+				reader.Read();
+				latestVersion = global::Kampai.Util.ReaderUtil.ReadString(reader, converters);
 				break;
 			case "RATEAPPAFTER":
 				reader.Read();
@@ -286,6 +293,10 @@ case global::Newtonsoft.Json.JsonToken.Comment:
 			case "MINIMUMVERSION":
 				reader.Read();
 				minimumVersion = global::System.Convert.ToSingle(reader.Value);
+				break;
+			case "LATESTVERSION":
+				reader.Read();
+				latestVersion = global::Kampai.Util.ReaderUtil.ReadString(reader, converters);
 				break;
 			case "RATEAPPAFTER":
 				reader.Read();

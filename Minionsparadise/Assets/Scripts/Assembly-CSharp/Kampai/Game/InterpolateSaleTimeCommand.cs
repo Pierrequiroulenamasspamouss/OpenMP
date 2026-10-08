@@ -16,6 +16,12 @@ namespace Kampai.Game
 		public override void Execute()
 		{
 			global::Kampai.Game.MarketplaceDefinition marketplaceDefinition = definitionService.Get<global::Kampai.Game.MarketplaceDefinition>();
+			if (marketplaceDefinition == null)
+			{
+				logger.Warning("MarketplaceDefinition is null in InterpolateSaleTimeCommand");
+				marketplaceItem.LengthOfSale = 3600;
+				return;
+			}
 			global::System.Collections.Generic.List<global::UnityEngine.Vector3> list = (global::System.Collections.Generic.List<global::UnityEngine.Vector3>)marketplaceDefinition.buyTimeSpline;
 			if (list == null)
 			{

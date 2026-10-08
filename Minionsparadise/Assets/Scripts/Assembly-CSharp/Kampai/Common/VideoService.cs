@@ -51,31 +51,13 @@ namespace Kampai.Common
 
 		public void playVideo(string urlOrFilename, bool showControls, bool closeOnTouch)
 		{
-			logger.Info("[Video] Playing {0}", urlOrFilename);
-#if UNITY_IOS || UNITY_ANDROID
-			global::UnityEngine.FullScreenMovieControlMode controlMode = global::UnityEngine.FullScreenMovieControlMode.Hidden;
-			if (showControls)
-			{
-				controlMode = global::UnityEngine.FullScreenMovieControlMode.Minimal;
-			}
-			else if (closeOnTouch)
-			{
-				controlMode = global::UnityEngine.FullScreenMovieControlMode.CancelOnInput;
-			}
-#if !UNITY_EDITOR
-			global::UnityEngine.Handheld.PlayFullScreenMovie(urlOrFilename, global::UnityEngine.Color.black, controlMode, global::UnityEngine.FullScreenMovieScalingMode.AspectFit);
-#else
-			logger.Info("[Video] Handheld.PlayFullScreenMovie skipped in Editor. Simulated playback.");
-#endif
-#else
-			logger.Info("[Video] Standalone/Editor: Opening video via Application.OpenURL");
+			logger.Info("[Video] Playing in-game video: {0}", urlOrFilename);
 			string path = urlOrFilename;
 			if (!path.Contains("://") && global::System.IO.File.Exists(path))
 			{
 				path = "file://" + global::System.IO.Path.GetFullPath(path);
 			}
-			global::UnityEngine.Application.OpenURL(path);
-#endif
+			InGameVideoPlayer.Instance.Play(path, showControls, closeOnTouch);
 		}
 
 		public void playIntro(bool showControls, bool closeOnTouch, global::System.Action videoPlayingCallback = null, string videoUriTemplate = null)

@@ -49,10 +49,14 @@ namespace Kampai.Game
 					if (marketplaceOverrides != null)
 					{
 						global::Kampai.Game.MarketplaceDefinition marketplaceDefinition = marketplaceOverrides.marketplaceDefinition;
-						if (marketplaceDefinition != null)
+						if (marketplaceDefinition != null && marketplaceDefinition.itemDefinitions != null)
 						{
 							foreach (global::Kampai.Game.MarketplaceItemDefinition itemDefinition2 in marketplaceDefinition.itemDefinitions)
 							{
+								if (itemDefinition2 == null)
+								{
+									continue;
+								}
 								global::Kampai.Game.MarketplaceItemDefinition itemDefinition;
 								if (marketplaceService.GetItemDefinitionByItemID(itemDefinition2.ItemID, out itemDefinition))
 								{

@@ -740,16 +740,32 @@ namespace Kampai.Util
 			metricsSignal.Dispatch(false);
 		}
 
-		[global::Kampai.Util.DebugCommand]
+		[global::Kampai.Util.DebugCommand(Name = "notify", Args = new string[] { "[seconds]" })]
 		public void Notify(string[] args)
 		{
+			int seconds = 5;
+			if (args != null && args.Length > 1)
+			{
+				int parsed;
+				if (int.TryParse(args[1], out parsed) && parsed > 0)
+				{
+					seconds = parsed;
+				}
+			}
 			global::Kampai.Game.NotificationDefinition notificationDefinition = new global::Kampai.Game.NotificationDefinition();
 			notificationDefinition.ID = 11;
-			notificationDefinition.Seconds = 30;
-			notificationDefinition.Title = "Oh";
-			notificationDefinition.Text = "Debug console notification";
+			notificationDefinition.Seconds = seconds;
+			notificationDefinition.Title = "Minions Paradise";
+			notificationDefinition.Text = "Debug test notification (" + seconds + "s)!";
 			notificationDefinition.Type = global::Kampai.Game.NotificationType.DebugConsole.ToString();
 			notificationSignal.Dispatch(notificationDefinition);
+			outBuilder.AppendFormat("Scheduled test notification in {0}s", seconds);
+		}
+
+		[global::Kampai.Util.DebugCommand(Name = "pushnotif", Args = new string[] { "[seconds]" })]
+		public void PushNotif(string[] args)
+		{
+			Notify(args);
 		}
 
 		[global::Kampai.Util.DebugCommand]
