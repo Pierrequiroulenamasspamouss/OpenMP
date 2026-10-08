@@ -203,8 +203,11 @@ namespace Kampai.Game.View
 				global::UnityEngine.GameObject gameObject2 = global::UnityEngine.Object.Instantiate(gameObject);
 				if (!(gameObject2 == null))
 				{
-					gameObject2.transform.parent = parent.transform;
+					gameObject2.transform.SetParent(parent.transform, false);
 					gameObject2.transform.localPosition = global::UnityEngine.Vector3.zero;
+					gameObject2.transform.localRotation = global::UnityEngine.Quaternion.identity;
+					gameObject2.transform.localScale = global::UnityEngine.Vector3.one;
+					gameObject2.SetActive(true);
 				}
 			}
 		}

@@ -52,10 +52,8 @@ namespace Kampai.UI.View
 		private void GoToAppStore()
 		{
 			logger.Log(global::Kampai.Util.KampaiLogLevel.Info, "Going to store to upgrade client!");
-			if (!string.IsNullOrEmpty(storeUrl))
-			{
-				global::UnityEngine.Application.OpenURL(storeUrl);
-			}
+			string targetUrl = !string.IsNullOrEmpty(storeUrl) ? storeUrl : "https://github.com/Pierrequiroulenamasspamouss/5-3-5p4-UP/releases";
+			global::UnityEngine.Application.OpenURL(targetUrl);
 		}
 
 		protected override void Close()

@@ -124,6 +124,14 @@ namespace Kampai.Game
 					logger.SetAllowedLevel(configurationDefinition.logLevel);
 					fpsUtil.SetFpsHeartbeat(configurationDefinition.fpsHeartbeat);
 					global::Kampai.Util.HttpRequestConfig.SetConfig(config);
+
+					string sUrl = global::Kampai.Util.GameConstants.StaticConfig.SERVER_URL ?? string.Empty;
+					string sEnv = sUrl.Contains("localhost") ? "LOCAL" : "PROD";
+					string sVer = !string.IsNullOrEmpty(configurationDefinition.latestVersion) ? configurationDefinition.latestVersion : configurationDefinition.minimumVersion.ToString();
+					string cVer = (clientVersion != null) ? clientVersion.GetClientVersion() : global::Kampai.Util.Native.BundleVersion;
+					global::UnityEngine.Debug.LogError(string.Format("<color=yellow>[CONFIG LOADED]</color> Server Version: <b>{0}</b> | Environment: <b>{1}</b> | Client Version: <b>{2}</b> | Server URL: <b>{3}</b>",
+						sVer, sEnv, cVer ?? "UNKNOWN", sUrl));
+
 					configurationsLoadedSignal.Dispatch(init);
 				}
 			}

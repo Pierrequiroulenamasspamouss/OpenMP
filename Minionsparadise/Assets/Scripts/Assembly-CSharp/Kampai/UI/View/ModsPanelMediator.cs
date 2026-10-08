@@ -49,6 +49,34 @@ namespace Kampai.UI.View
 		[Inject]
 		public ClearStoreTabsSignal clearTabsSignal { get; set; }
 
+		[Inject]
+		public IRoutineRunner routineRunner { get; set; }
+
+		[Inject]
+		public IUserSessionService userSessionService { get; set; }
+
+		[Inject(global::Kampai.Game.GameElement.CONTEXT)]
+		public global::strange.extensions.context.api.ICrossContextCapable gameContext { get; set; }
+
+		[Inject]
+		public global::Kampai.Game.IPlayerService playerService { get; set; }
+
+		[Inject]
+		public global::Kampai.Game.IDefinitionService definitionService { get; set; }
+
+		[Inject]
+		public global::Kampai.Game.ScheduleNotificationSignal notificationSignal { get; set; }
+
+		private class ModActionItem
+		{
+			public string id;
+			public System.Func<string> getLabel;
+			public System.Action onClick;
+			public Text textComponent;
+		}
+
+		private List<ModActionItem> m_modActionItems = new List<ModActionItem>();
+
 		private static readonly string[] ALL_LANGUAGES = new string[] { "en", "fr", "de", "es", "it", "pt", "nl", "ko", "ru", "ja", "zh-cn", "zh-tw", "tr", "id", "lolcat", "minion" };
 
 		private List<string> m_availableLanguages;
@@ -88,9 +116,13 @@ namespace Kampai.UI.View
 				view.offlineToggleButton.ClickedSignal.AddListener(OnOfflineToggleClicked);
 			}
 
-			UpdateLanguageText();
-			UpdateNightToggleText();
-			UpdateOfflineToggleText();
+			BuildProceduralButtons();
+			UpdateModButtonLabels();
+			languageChangedSignal.AddListener(UpdateModButtonLabels);
+			if (routineRunner != null)
+			{
+				routineRunner.StartCoroutine(DelayUpdateLabels());
+			}
 
 			EnsureChatLayout();
 
@@ -144,10 +176,19 @@ namespace Kampai.UI.View
 				view.sendButton.ClickedSignal.RemoveListener(OnSendClicked);
 			}
 
+			languageChangedSignal.RemoveListener(UpdateModButtonLabels);
 			chatUpdateSignal.RemoveListener(OnChatUpdated);
 			chatErrorSignal.RemoveListener(OnChatError);
 			
 			chatService.StopPolling();
+		}
+
+		private global::System.Collections.IEnumerator DelayUpdateLabels()
+		{
+			yield return null;
+			UpdateModButtonLabels();
+			yield return new global::UnityEngine.WaitForSeconds(0.1f);
+			UpdateModButtonLabels();
 		}
 
 		private void UpdateLanguageText()
@@ -185,6 +226,7 @@ namespace Kampai.UI.View
 			localService.Initialize(nextLang);
 			localService.Update();
 			UpdateLanguageText();
+			UpdateModButtonLabels();
 			
 			// Refresh Build Shop Tabs
 			clearTabsSignal.Dispatch();
@@ -200,11 +242,12 @@ namespace Kampai.UI.View
 			m_lastClickTime = Time.time;
 
 			Debug.Log("[ModsMediator] Night Toggle Clicked!");
-			DayNightCycleManager manager = Object.FindFirstObjectByType<DayNightCycleManager>();
+			DayNightCycleManager manager = Object.FindObjectOfType<DayNightCycleManager>();
 			if (manager != null)
 			{
 				manager.CycleNightMode();
 				UpdateNightToggleText();
+				UpdateModButtonLabels();
 				Debug.Log(string.Format("[ModsMediator] Night mode now: {0}", manager.GetCurrentMode()));
 				soundFXSignal.Dispatch("Play_minion_confirm_select_02");
 			}
@@ -218,7 +261,7 @@ namespace Kampai.UI.View
 		{
 			if (view.nightToggleText != null)
 			{
-				DayNightCycleManager manager = Object.FindFirstObjectByType<DayNightCycleManager>();
+				DayNightCycleManager manager = Object.FindObjectOfType<DayNightCycleManager>();
 				if (manager != null)
 				{
 					view.nightToggleText.text = "MODE: " + manager.GetCurrentMode().ToString();
@@ -239,6 +282,7 @@ namespace Kampai.UI.View
 			devicePrefs.OfflineMode_Pref = !devicePrefs.OfflineMode_Pref;
 			saveDevicePrefsSignal.Dispatch();
 			UpdateOfflineToggleText();
+			UpdateModButtonLabels();
 			soundFXSignal.Dispatch("Play_minion_confirm_select_01");
 			Debug.Log(string.Format("[ModsMediator] Offline Preference toggled to: {0}", devicePrefs.OfflineMode_Pref));
 		}
@@ -251,6 +295,391 @@ namespace Kampai.UI.View
 			if (view.offlineToggleText != null)
 			{
 				view.offlineToggleText.text = newText;
+			}
+		}
+
+		private void BuildProceduralButtons()
+		{
+			Transform container = view.buttonsContainer;
+			if (container == null && view.modsScrollRect != null)
+			{
+				container = view.modsScrollRect.content;
+			}
+			if (container == null && view.languageButton != null)
+			{
+				container = view.languageButton.transform.parent;
+			}
+			if (container == null) return;
+
+			GameObject template = view.buttonPrefab;
+			if (template == null && view.languageButton != null)
+			{
+				template = view.languageButton.gameObject;
+			}
+
+			if (template != null)
+			{
+				RectTransform templateRect = template.GetComponent<RectTransform>();
+
+				// Clean up any previously instantiated procedural buttons
+				for (int c = container.childCount - 1; c >= 0; c--)
+				{
+					Transform child = container.GetChild(c);
+					if (child != null && child.name.StartsWith("ProcBtn_"))
+					{
+						Object.Destroy(child.gameObject);
+					}
+				}
+
+				m_modActionItems.Clear();
+				m_modActionItems.Add(new ModActionItem { id = "lang", getLabel = GetLanguageButtonLabel, onClick = OnLanguageButtonClicked });
+				m_modActionItems.Add(new ModActionItem { id = "night", getLabel = GetNightModeButtonLabel, onClick = OnNightToggleClicked });
+				m_modActionItems.Add(new ModActionItem { id = "offline", getLabel = GetOfflineModeButtonLabel, onClick = OnOfflineToggleClicked });
+				m_modActionItems.Add(new ModActionItem { id = "xmas", getLabel = GetChristmasEventButtonLabel, onClick = OnChristmasEventClicked });
+				m_modActionItems.Add(new ModActionItem { id = "buildings", getLabel = GetLimitedBuildingsButtonLabel, onClick = OnLimitedBuildingsClicked });
+				m_modActionItems.Add(new ModActionItem { id = "minion", getLabel = delegate { return "CLAIM XMAS MINION"; }, onClick = OnChristmasMinionClicked });
+				m_modActionItems.Add(new ModActionItem { id = "notif", getLabel = delegate { return "TEST NOTIF (5s)"; }, onClick = OnTestNotificationClicked });
+				m_modActionItems.Add(new ModActionItem { id = "reload", getLabel = delegate { return "RELOAD GAME"; }, onClick = OnReloadGameClicked });
+
+				float btnWidth = 244f;
+				float btnHeight = 52f;
+				if (templateRect != null)
+				{
+					if (templateRect.rect.width > 20f) btnWidth = templateRect.rect.width;
+					if (templateRect.rect.height > 10f) btnHeight = templateRect.rect.height;
+				}
+
+				Vector3 localScale = template.transform.localScale;
+				float scaleY = (localScale.y > 0.01f) ? localScale.y : 0.5f;
+				float visualHeight = btnHeight * scaleY;
+				float spacing = 8f;
+				float step = visualHeight + spacing;
+				float topMargin = 15f;
+
+				for (int i = 0; i < m_modActionItems.Count; i++)
+				{
+					ModActionItem item = m_modActionItems[i];
+					GameObject btnObj = Object.Instantiate(template) as GameObject;
+					if (btnObj != null && container != null)
+					{
+						btnObj.transform.SetParent(container, false);
+					}
+					btnObj.name = "ProcBtn_" + item.id;
+					btnObj.SetActive(true);
+
+					RectTransform rt = btnObj.GetComponent<RectTransform>();
+					if (rt != null)
+					{
+						rt.anchorMin = new Vector2(0.5f, 1f);
+						rt.anchorMax = new Vector2(0.5f, 1f);
+						rt.pivot = new Vector2(0.5f, 0.5f);
+						rt.localScale = localScale;
+						rt.sizeDelta = new Vector2(btnWidth, btnHeight);
+
+						float yPos = -(topMargin + (i * step) + (visualHeight * 0.5f));
+						rt.anchoredPosition = new Vector2(0f, yPos);
+					}
+
+					LocalizeView[] locViews = btnObj.GetComponentsInChildren<LocalizeView>(true);
+					for (int lv = 0; lv < locViews.Length; lv++)
+					{
+						locViews[lv].enabled = false;
+						Object.Destroy(locViews[lv]);
+					}
+
+					Text txt = btnObj.GetComponentInChildren<Text>();
+					if (txt != null)
+					{
+						txt.text = item.getLabel();
+						item.textComponent = txt;
+					}
+
+					Button btn = btnObj.GetComponent<Button>();
+					if (btn == null)
+					{
+						btn = btnObj.AddComponent<Button>();
+					}
+					btn.onClick.RemoveAllListeners();
+					ModActionItem captured = item;
+					btn.onClick.AddListener(delegate { captured.onClick(); });
+
+					ButtonView bv = btnObj.GetComponent<ButtonView>();
+					if (bv != null)
+					{
+						bv.ClickedSignal = new global::strange.extensions.signal.impl.Signal();
+						bv.ClickedSignal.AddListener(delegate { captured.onClick(); });
+					}
+				}
+
+				// Hide static buttons now that clones are instantiated
+				if (view.languageButton != null)
+				{
+					view.languageButton.gameObject.SetActive(false);
+				}
+				if (view.nightToggleButton != null)
+				{
+					view.nightToggleButton.gameObject.SetActive(false);
+				}
+				if (view.offlineToggleButton != null)
+				{
+					view.offlineToggleButton.gameObject.SetActive(false);
+				}
+
+				float totalHeight = topMargin + (m_modActionItems.Count * step) + 20f;
+				RectTransform containerRect = container.GetComponent<RectTransform>();
+				if (containerRect != null)
+				{
+					containerRect.sizeDelta = new Vector2(containerRect.sizeDelta.x, Mathf.Max(300f, totalHeight));
+				}
+			}
+		}
+
+		private void UpdateModButtonLabels()
+		{
+			foreach (ModActionItem item in m_modActionItems)
+			{
+				if (item.textComponent != null && item.getLabel != null)
+				{
+					item.textComponent.text = item.getLabel();
+				}
+			}
+			UpdateLanguageText();
+			UpdateNightToggleText();
+			UpdateOfflineToggleText();
+		}
+
+		private string GetLanguageButtonLabel()
+		{
+			return "LANG: " + localService.GetLanguage().ToUpper();
+		}
+
+		private string GetNightModeButtonLabel()
+		{
+			DayNightCycleManager manager = Object.FindObjectOfType<DayNightCycleManager>();
+			return "MODE: " + ((manager != null) ? manager.GetCurrentMode().ToString() : "DAY");
+		}
+
+		private string GetOfflineModeButtonLabel()
+		{
+			bool offline = prefs.GetDevicePrefs().OfflineMode_Pref;
+			return "OFFLINE: " + (offline ? "ON" : "OFF");
+		}
+
+		private string GetChristmasEventButtonLabel()
+		{
+			bool active = PlayerPrefs.GetInt("xmas_event_override", 0) == 1;
+			return "XMAS EVENT: " + (active ? "ON" : "OFF");
+		}
+
+		private string GetLimitedBuildingsButtonLabel()
+		{
+			bool active = PlayerPrefs.GetInt("limited_buildings_override", 0) == 1;
+			return "EVENT BUILDINGS: " + (active ? "ON" : "OFF");
+		}
+
+		private void OnChristmasEventClicked()
+		{
+			if (Time.time - m_lastClickTime < CLICK_DEBOUNCE) return;
+			m_lastClickTime = Time.time;
+
+			bool current = PlayerPrefs.GetInt("xmas_event_override", 0) == 1;
+			bool newVal = !current;
+			PlayerPrefs.SetInt("xmas_event_override", newVal ? 1 : 0);
+			PlayerPrefs.Save();
+
+			soundFXSignal.Dispatch("Play_minion_confirm_select_01");
+			UpdateModButtonLabels();
+
+			string uid = (userSessionService != null && userSessionService.UserSession != null) ? userSessionService.UserSession.UserID : "1000000000";
+			CallDashboardApi("/api/dashboard/toggle_christmas_event", string.Format("{{\"uid\":\"{0}\"}}", uid));
+
+			if (gameContext != null && definitionService != null)
+			{
+				global::Kampai.Game.SpecialEventItemDefinition def = definitionService.Get<global::Kampai.Game.SpecialEventItemDefinition>(110000);
+				if (def != null)
+				{
+					if (newVal)
+					{
+						global::Kampai.Game.RestoreSpecialEventSignal restoreSignal = gameContext.injectionBinder.GetInstance<global::Kampai.Game.RestoreSpecialEventSignal>();
+						if (restoreSignal != null)
+						{
+							restoreSignal.Dispatch(def);
+						}
+					}
+					else
+					{
+						global::Kampai.Game.EndSpecialEventSignal endSignal = gameContext.injectionBinder.GetInstance<global::Kampai.Game.EndSpecialEventSignal>();
+						if (endSignal != null)
+						{
+							endSignal.Dispatch(def);
+						}
+					}
+				}
+			}
+
+			popupMessageSignal.Dispatch("Christmas event " + (newVal ? "activated!" : "deactivated!"), PopupMessageType.NORMAL);
+		}
+
+		private void OnLimitedBuildingsClicked()
+		{
+			if (Time.time - m_lastClickTime < CLICK_DEBOUNCE) return;
+			m_lastClickTime = Time.time;
+
+			bool current = PlayerPrefs.GetInt("limited_buildings_override", 0) == 1;
+			bool newVal = !current;
+			PlayerPrefs.SetInt("limited_buildings_override", newVal ? 1 : 0);
+			PlayerPrefs.Save();
+
+			soundFXSignal.Dispatch("Play_minion_confirm_select_01");
+			UpdateModButtonLabels();
+
+			string uid = (userSessionService != null && userSessionService.UserSession != null) ? userSessionService.UserSession.UserID : "1000000000";
+			CallDashboardApi("/api/dashboard/toggle_limited_buildings", string.Format("{{\"uid\":\"{0}\"}}", uid));
+
+			clearTabsSignal.Dispatch();
+			loadDefSignal.Dispatch();
+
+			popupMessageSignal.Dispatch("Event buildings " + (newVal ? "activated!" : "deactivated!"), PopupMessageType.NORMAL);
+		}
+
+		private void OnChristmasMinionClicked()
+		{
+			if (Time.time - m_lastClickTime < CLICK_DEBOUNCE) return;
+			m_lastClickTime = Time.time;
+
+			soundFXSignal.Dispatch("Play_minion_confirm_select_02");
+
+			string uid = (userSessionService != null && userSessionService.UserSession != null) ? userSessionService.UserSession.UserID : "1000000000";
+			CallDashboardApi("/api/dashboard/trigger_christmas_minion", string.Format("{{\"uid\":\"{0}\"}}", uid));
+
+			bool granted = false;
+			if (playerService != null && definitionService != null)
+			{
+				int prestigeDefinitionID = 40018;
+				global::Kampai.Game.Prestige existingPrestige = playerService.GetFirstInstanceByDefinitionId<global::Kampai.Game.Prestige>(prestigeDefinitionID);
+				if (existingPrestige != null && existingPrestige.trackedInstanceId > 0)
+				{
+					popupMessageSignal.Dispatch("You already own the Christmas Minion!", PopupMessageType.NORMAL);
+					return;
+				}
+
+				global::Kampai.Game.Minion targetMinion = null;
+				foreach (global::Kampai.Game.Minion m in playerService.GetInstancesByType<global::Kampai.Game.Minion>())
+				{
+					if (!m.HasPrestige)
+					{
+						targetMinion = m;
+						break;
+					}
+				}
+
+				if (targetMinion == null && gameContext != null)
+				{
+					int randDefId = Random.Range(601, 607);
+					global::Kampai.Game.MinionDefinition mDef = definitionService.Get<global::Kampai.Game.MinionDefinition>(randDefId);
+					if (mDef != null)
+					{
+						targetMinion = new global::Kampai.Game.Minion(mDef);
+						playerService.Add(targetMinion);
+						global::Kampai.Game.CreateMinionSignal createSignal = gameContext.injectionBinder.GetInstance<global::Kampai.Game.CreateMinionSignal>();
+						if (createSignal != null)
+						{
+							createSignal.Dispatch(targetMinion);
+						}
+					}
+				}
+
+				if (targetMinion != null)
+				{
+					global::Kampai.Game.Prestige prestige = existingPrestige;
+					if (prestige == null)
+					{
+						global::Kampai.Game.PrestigeDefinition pDef = definitionService.Get<global::Kampai.Game.PrestigeDefinition>(prestigeDefinitionID);
+						if (pDef != null)
+						{
+							prestige = new global::Kampai.Game.Prestige(pDef);
+							playerService.Add(prestige);
+						}
+					}
+					if (prestige != null)
+					{
+						targetMinion.PrestigeId = prestige.ID;
+						prestige.trackedInstanceId = targetMinion.ID;
+						prestige.state = global::Kampai.Game.PrestigeState.Taskable;
+						granted = true;
+					}
+				}
+			}
+
+			if (granted)
+			{
+				popupMessageSignal.Dispatch("Christmas Minion claimed successfully! Check your minions on the island.", PopupMessageType.NORMAL);
+			}
+			else
+			{
+				popupMessageSignal.Dispatch("Christmas Minion offer activated!", PopupMessageType.NORMAL);
+			}
+		}
+
+		private void OnTestNotificationClicked()
+		{
+			if (Time.time - m_lastClickTime < CLICK_DEBOUNCE) return;
+			m_lastClickTime = Time.time;
+
+			soundFXSignal.Dispatch("Play_minion_confirm_select_01");
+			if (notificationSignal != null)
+			{
+				global::Kampai.Game.NotificationDefinition note = new global::Kampai.Game.NotificationDefinition();
+				note.ID = 11;
+				note.Seconds = 5;
+				note.Title = "Minions Paradise";
+				note.Text = "Test notification successful!";
+				note.Type = global::Kampai.Game.NotificationType.DebugConsole.ToString();
+				notificationSignal.Dispatch(note);
+				popupMessageSignal.Dispatch("Test notification scheduled in 5 seconds!\nPut the game in background to see it.", PopupMessageType.NORMAL);
+			}
+			else
+			{
+				popupMessageSignal.Dispatch("Notification system unavailable.", PopupMessageType.NORMAL);
+			}
+		}
+
+		private void OnReloadGameClicked()
+		{
+			Debug.Log("[ModsMediator] Reloading active scene...");
+			soundFXSignal.Dispatch("Play_minion_confirm_select_01");
+			global::UnityEngine.SceneManagement.SceneManager.LoadScene(global::UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+		}
+
+		private void CallDashboardApi(string endpoint, string payloadJson)
+		{
+			if (routineRunner != null)
+			{
+				routineRunner.StartCoroutine(PostApiCoroutine(endpoint, payloadJson));
+			}
+		}
+
+		private global::System.Collections.IEnumerator PostApiCoroutine(string endpoint, string payloadJson)
+		{
+			string baseUrl = GameConstants.Server.SERVER_URL;
+			if (string.IsNullOrEmpty(baseUrl)) yield break;
+			if (!baseUrl.StartsWith("http")) baseUrl = "http://" + baseUrl;
+			string url = baseUrl.TrimEnd('/') + endpoint;
+
+			Dictionary<string, string> headers = new Dictionary<string, string>();
+			headers["Content-Type"] = "application/json";
+			byte[] postData = global::System.Text.Encoding.UTF8.GetBytes(payloadJson);
+
+			WWW www = new WWW(url, postData, headers);
+			yield return www;
+
+			if (!string.IsNullOrEmpty(www.error))
+			{
+				Debug.LogWarning(string.Format("[ModsMediator] Dashboard API call failed ({0}): {1}", endpoint, www.error));
+			}
+			else
+			{
+				Debug.Log(string.Format("[ModsMediator] Dashboard API success ({0}): {1}", endpoint, www.text));
 			}
 		}
 
@@ -367,12 +796,12 @@ namespace Kampai.UI.View
 			float prefabHeight = (prefabRect != null) ? prefabRect.rect.height : 50f;
 
 			// Instantiate
-			GameObject go = Object.Instantiate(view.chatItemPrefab, view.chatItemsContainer) as GameObject;
+			GameObject go = Object.Instantiate(view.chatItemPrefab) as GameObject;
+			go.transform.SetParent(view.chatItemsContainer, false);
 			
 			RectTransform rt = go.GetComponent<RectTransform>();
 			if (rt != null)
 			{
-				rt.SetParent(view.chatItemsContainer, false);
 				
 				// 1. Force Pivots and Anchors
 				rt.anchorMin = new Vector2(0f, 1f);

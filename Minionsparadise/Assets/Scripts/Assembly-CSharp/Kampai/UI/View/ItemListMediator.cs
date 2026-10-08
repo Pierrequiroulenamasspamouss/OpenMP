@@ -173,9 +173,17 @@ namespace Kampai.UI.View
 
 		private void OnClearTabs()
 		{
+			if (isSubMenuOpen)
+			{
+				Close();
+			}
 			if (storeTabs != null)
 			{
 				storeTabs.Clear();
+			}
+			if (base.view != null)
+			{
+				base.view.ClearButtons();
 			}
 		}
 

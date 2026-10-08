@@ -595,7 +595,7 @@ namespace Kampai.Util
 		[global::Kampai.Util.DebugCommand]
 		public void AutoOrderBoard(string[] args)
 		{
-			global::Kampai.Game.View.OrderBoardBuildingObjectView orderBoardBuildingObjectView = global::UnityEngine.Object.FindFirstObjectByType<global::Kampai.Game.View.OrderBoardBuildingObjectView>();
+			global::Kampai.Game.View.OrderBoardBuildingObjectView orderBoardBuildingObjectView = global::UnityEngine.Object.FindObjectOfType<global::Kampai.Game.View.OrderBoardBuildingObjectView>();
 			if (orderBoardBuildingObjectView != null)
 			{
 				global::Kampai.Game.Building byInstanceId = playerService.GetByInstanceId<global::Kampai.Game.Building>(orderBoardBuildingObjectView.ID);
@@ -604,7 +604,7 @@ namespace Kampai.Util
 					openBuildingMenuSignal.Dispatch(orderBoardBuildingObjectView, byInstanceId);
 				}
 			}
-			global::Kampai.Util.DebugButton debugButton = global::UnityEngine.Object.FindFirstObjectByType<global::Kampai.Util.DebugButton>();
+			global::Kampai.Util.DebugButton debugButton = global::UnityEngine.Object.FindObjectOfType<global::Kampai.Util.DebugButton>();
 			if (debugButton != null)
 			{
 				debugButton.OnClick(null);
@@ -661,7 +661,7 @@ namespace Kampai.Util
 			}
 			for (int i = 0; i < orderCount; i++)
 			{
-				global::Kampai.UI.View.OrderBoardTicketView[] obtView = global::UnityEngine.Object.FindObjectsByType<global::Kampai.UI.View.OrderBoardTicketView>(global::UnityEngine.FindObjectsSortMode.None);
+				global::Kampai.UI.View.OrderBoardTicketView[] obtView = global::UnityEngine.Object.FindObjectsOfType<global::Kampai.UI.View.OrderBoardTicketView>();
 				if (obtView.Length > 0)
 				{
 					obtView[global::UnityEngine.Random.Range(0, obtView.Length)].TicketButton.ClickedSignal.Dispatch();
@@ -740,16 +740,32 @@ namespace Kampai.Util
 			metricsSignal.Dispatch(false);
 		}
 
-		[global::Kampai.Util.DebugCommand]
+		[global::Kampai.Util.DebugCommand(Name = "notify", Args = new string[] { "[seconds]" })]
 		public void Notify(string[] args)
 		{
+			int seconds = 5;
+			if (args != null && args.Length > 1)
+			{
+				int parsed;
+				if (int.TryParse(args[1], out parsed) && parsed > 0)
+				{
+					seconds = parsed;
+				}
+			}
 			global::Kampai.Game.NotificationDefinition notificationDefinition = new global::Kampai.Game.NotificationDefinition();
 			notificationDefinition.ID = 11;
-			notificationDefinition.Seconds = 30;
-			notificationDefinition.Title = "Oh";
-			notificationDefinition.Text = "Debug console notification";
+			notificationDefinition.Seconds = seconds;
+			notificationDefinition.Title = "Minions Paradise";
+			notificationDefinition.Text = "Debug test notification (" + seconds + "s)!";
 			notificationDefinition.Type = global::Kampai.Game.NotificationType.DebugConsole.ToString();
 			notificationSignal.Dispatch(notificationDefinition);
+			outBuilder.AppendFormat("Scheduled test notification in {0}s", seconds);
+		}
+
+		[global::Kampai.Util.DebugCommand(Name = "pushnotif", Args = new string[] { "[seconds]" })]
+		public void PushNotif(string[] args)
+		{
+			Notify(args);
 		}
 
 		[global::Kampai.Util.DebugCommand]
@@ -801,7 +817,7 @@ namespace Kampai.Util
 		{
 			if (hudView == null)
 			{
-				hudView = global::UnityEngine.Object.FindFirstObjectByType<global::Kampai.UI.View.HUDView>();
+				hudView = global::UnityEngine.Object.FindObjectOfType<global::Kampai.UI.View.HUDView>();
 			}
 			if (hudView != null)
 			{
@@ -816,7 +832,7 @@ namespace Kampai.Util
 		[global::Kampai.Util.DebugCommand]
 		public void ToggleAnimators(string[] args)
 		{
-			global::UnityEngine.Animator[] array = global::UnityEngine.Object.FindObjectsByType<global::UnityEngine.Animator>(global::UnityEngine.FindObjectsSortMode.None);
+			global::UnityEngine.Animator[] array = global::UnityEngine.Object.FindObjectsOfType<global::UnityEngine.Animator>();
 			foreach (global::UnityEngine.Animator animator in array)
 			{
 				animator.enabled = false;
@@ -837,7 +853,7 @@ namespace Kampai.Util
 				outBuilder.AppendLine(string.Format("Could not find type {0}", args[1]));
 				return;
 			}
-			global::UnityEngine.Object[] array = global::UnityEngine.Object.FindObjectsByType(typeByName, global::UnityEngine.FindObjectsSortMode.None);
+			global::UnityEngine.Object[] array = global::UnityEngine.Object.FindObjectsOfType(typeByName);
 			if (array == null)
 			{
 				return;
@@ -914,7 +930,7 @@ namespace Kampai.Util
 			if (!showTransparent)
 			{
 				HiddenTransparentObjects = new global::System.Collections.Generic.List<global::UnityEngine.GameObject>();
-				global::UnityEngine.Renderer[] array = global::UnityEngine.Object.FindObjectsByType<global::UnityEngine.Renderer>(global::UnityEngine.FindObjectsSortMode.None);
+				global::UnityEngine.Renderer[] array = global::UnityEngine.Object.FindObjectsOfType<global::UnityEngine.Renderer>();
 				foreach (global::UnityEngine.Renderer renderer in array)
 				{
 					if (renderer.material.renderQueue >= 3000)
@@ -941,7 +957,7 @@ namespace Kampai.Util
 			{
 				return;
 			}
-			global::UnityEngine.Renderer[] array = global::UnityEngine.Object.FindObjectsByType<global::UnityEngine.Renderer>(global::UnityEngine.FindObjectsSortMode.None);
+			global::UnityEngine.Renderer[] array = global::UnityEngine.Object.FindObjectsOfType<global::UnityEngine.Renderer>();
 			foreach (global::UnityEngine.Renderer renderer in array)
 			{
 				if (renderer.material.shader.name.ToLower().Contains(args[1].ToLower()))
@@ -956,7 +972,7 @@ namespace Kampai.Util
 		{
 			global::UnityEngine.Resolution currentResolution = global::UnityEngine.Screen.currentResolution;
 			outBuilder.AppendLine("\t Model: " + global::UnityEngine.SystemInfo.deviceModel);
-			outBuilder.AppendLine("\t resolution: " + currentResolution.width + "x" + currentResolution.height + ", " + currentResolution.refreshRateRatio.value);
+			outBuilder.AppendLine("\t resolution: " + currentResolution.width + "x" + currentResolution.height + ", " + currentResolution.refreshRate);
 			outBuilder.AppendLine("\t processor count: " + global::UnityEngine.SystemInfo.processorCount);
 			outBuilder.AppendLine("\t ram: " + global::UnityEngine.SystemInfo.systemMemorySize);
 			outBuilder.AppendLine("\t vram: " + global::UnityEngine.SystemInfo.graphicsMemorySize);

@@ -20,7 +20,7 @@ namespace Kampai.Util
 			}
 		}
 
-		public string BundleVersion { get { return "1.0.0"; } }
+		public string BundleVersion { get { return "0.0.6"; } }
 		public string BundleIdentifier { get { return global::UnityEngine.Application.identifier; } }
 
 		public bool IsUserMusicPlaying()
@@ -65,9 +65,20 @@ namespace Kampai.Util
 
 		public void Crash() { }
 
-		public void ScheduleLocalNotification(string type, int secondsFromNow, string title, string text, string stackedTitle, string stackedText, string action, string sound, string launchImage, int badgeNumber) { }
-		public void CancelLocalNotification(string type) { }
-		public void CancelAllLocalNotifications() { }
+		public void ScheduleLocalNotification(string type, int secondsFromNow, string title, string text, string stackedTitle, string stackedText, string action, string sound, string launchImage, int badgeNumber)
+		{
+			global::UnityEngine.Debug.Log(string.Format("[NativeDefault-U6] Notification scheduled in {0}s: [{1}] {2} - {3}", secondsFromNow, type, title, text));
+		}
+
+		public void CancelLocalNotification(string type)
+		{
+			global::UnityEngine.Debug.Log(string.Format("[NativeDefault-U6] Notification cancelled: {0}", type));
+		}
+
+		public void CancelAllLocalNotifications()
+		{
+			global::UnityEngine.Debug.Log("[NativeDefault-U6] All notifications cancelled");
+		}
 
 		public string GetDeviceLanguage()
 		{

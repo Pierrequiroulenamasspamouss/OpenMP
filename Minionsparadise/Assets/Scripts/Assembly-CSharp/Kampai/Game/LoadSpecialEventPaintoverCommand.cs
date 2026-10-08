@@ -30,7 +30,25 @@ namespace Kampai.Game
 			}
 			else
 			{
-				gameObject2.transform.parent = parent.transform;
+				if (parent != null)
+				{
+					parent.transform.SetParent(null, false);
+					parent.SetActive(true);
+				}
+				gameObject2.transform.SetParent(parent.transform, false);
+				gameObject2.transform.localPosition = global::UnityEngine.Vector3.zero;
+				gameObject2.transform.localRotation = global::UnityEngine.Quaternion.identity;
+				gameObject2.transform.localScale = global::UnityEngine.Vector3.one;
+				gameObject2.SetActive(true);
+				foreach (global::UnityEngine.Transform child in gameObject2.transform)
+				{
+					child.gameObject.SetActive(true);
+					global::UnityEngine.Renderer[] renderers = child.GetComponentsInChildren<global::UnityEngine.Renderer>(true);
+					foreach (global::UnityEngine.Renderer r in renderers)
+					{
+						r.enabled = true;
+					}
+				}
 			}
 		}
 	}

@@ -23,7 +23,7 @@ namespace Kampai.Game
 				}
 			}
 			global::Kampai.Game.MarketplaceDefinition marketplaceDefinition = definitionService.Get<global::Kampai.Game.MarketplaceDefinition>();
-			if (!flag && byDefinitionId.Count < marketplaceDefinition.MaxPremiumSlots)
+			if (marketplaceDefinition != null && !flag && byDefinitionId.Count < marketplaceDefinition.MaxPremiumSlots)
 			{
 				createMarketplaceSlotSignal.Dispatch(global::Kampai.Game.MarketplaceSaleSlotDefinition.SlotType.PREMIUM_UNLOCKABLE);
 			}

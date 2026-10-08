@@ -91,7 +91,7 @@ namespace Kampai.UI.View
 			}
 			BuyItem = buyItem;
 			global::Kampai.Game.MarketplaceDefinition marketplaceDefinition = this.definitionService.Get<global::Kampai.Game.MarketplaceDefinition>();
-			if (isCOPPAGated || facebookService.isLoggedIn || slotIndex < marketplaceDefinition.StartingBuyAds || marketPlaceService.DebugFacebook)
+			if (marketplaceDefinition == null || isCOPPAGated || facebookService.isLoggedIn || slotIndex < marketplaceDefinition.StartingBuyAds || marketPlaceService.DebugFacebook)
 			{
 				SetMarketplaceBuyItem(BuyItem, playSFXSignal);
 			}

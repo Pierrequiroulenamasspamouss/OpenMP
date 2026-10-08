@@ -35,9 +35,9 @@ namespace Kampai.Game
 		{
 			global::Kampai.Game.MarketplaceDefinition marketplaceDefinition = definitionService.Get<global::Kampai.Game.MarketplaceDefinition>();
 			int count = playerService.GetByDefinitionId<global::Kampai.Game.MarketplaceSaleSlot>(1000008096).Count;
-			if (count == 0 || count > marketplaceDefinition.MaxPremiumSlots)
+			if (marketplaceDefinition == null || count == 0 || count > marketplaceDefinition.MaxPremiumSlots)
 			{
-				logger.Error("Invalid number of premium slots");
+				logger.Error("Invalid number of premium slots or marketplaceDefinition is null");
 				return;
 			}
 			global::Kampai.Game.MarketplaceSaleSlot byInstanceId = playerService.GetByInstanceId<global::Kampai.Game.MarketplaceSaleSlot>(slotId);
@@ -63,7 +63,7 @@ namespace Kampai.Game
 				displaySignal.Dispatch(19000012, false, new global::strange.extensions.signal.impl.Signal<bool>());
 				global::Kampai.Game.MarketplaceDefinition marketplaceDefinition = definitionService.Get<global::Kampai.Game.MarketplaceDefinition>();
 				int count = playerService.GetByDefinitionId<global::Kampai.Game.MarketplaceSaleSlot>(1000008096).Count;
-				if (count < marketplaceDefinition.MaxPremiumSlots)
+				if (marketplaceDefinition != null && count < marketplaceDefinition.MaxPremiumSlots)
 				{
 					createPremiumSlotSignal.Dispatch();
 					refreshSlotsSignal.Dispatch(true);

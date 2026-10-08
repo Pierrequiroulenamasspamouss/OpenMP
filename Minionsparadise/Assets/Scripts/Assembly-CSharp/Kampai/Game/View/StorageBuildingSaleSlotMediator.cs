@@ -66,7 +66,9 @@ namespace Kampai.Game.View
 
 		public override void OnRegister()
 		{
-			view.Init(localizationService, definitionService.Get<global::Kampai.Game.MarketplaceDefinition>().SaleCancellationCost);
+			global::Kampai.Game.MarketplaceDefinition marketplaceDefinition = definitionService.Get<global::Kampai.Game.MarketplaceDefinition>();
+			int saleCancellationCost = (marketplaceDefinition != null) ? marketplaceDefinition.SaleCancellationCost : 0;
+			view.Init(localizationService, saleCancellationCost);
 			updateSaleSlotState.AddListener(CheckIfNoValidItems);
 			view.CheckIfValidItemsSignal.AddListener(CheckIfNoValidItems);
 			view.CreateButtonView.ClickedSignal.AddListener(CreateNewSell);

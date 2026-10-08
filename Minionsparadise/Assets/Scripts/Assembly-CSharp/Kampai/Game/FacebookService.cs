@@ -169,6 +169,7 @@ namespace Kampai.Game
 							{
 								using (var intent = new UnityEngine.AndroidJavaObject("android.content.Intent", intentClass.GetStatic<string>("ACTION_VIEW"), new UnityEngine.AndroidJavaClass("android.net.Uri").CallStatic<UnityEngine.AndroidJavaObject>("parse", url)))
 								{
+									intent.Call<UnityEngine.AndroidJavaObject>("addFlags", 0x10000000);
 									currentActivity.Call("startActivity", intent);
 									logger.Info("Discord: Opened URL via Android Native Intent");
 									return;
@@ -267,9 +268,7 @@ namespace Kampai.Game
 			_initFailSignal = failureSignal;
 			friends = new global::System.Collections.Generic.Dictionary<string, global::Kampai.Game.FBUser>();
 			userPictures = new global::System.Collections.Generic.Dictionary<string, global::UnityEngine.Texture>();
-#if UNITY_ANDROID || UNITY_IOS
 			_useServerLogin = true;
-#endif
 			try
 			{
 				string appId = global::Kampai.Util.GameConstants.Discord.APP_ID;

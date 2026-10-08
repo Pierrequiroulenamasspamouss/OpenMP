@@ -37,13 +37,38 @@ namespace Kampai.UI.View
 			return buttonViews;
 		}
 
+		internal void ClearButtons()
+		{
+			if (buttonViews != null)
+			{
+				foreach (global::System.Collections.Generic.KeyValuePair<global::Kampai.Game.StoreItemType, global::System.Collections.Generic.List<global::Kampai.UI.View.StoreButtonView>> kvp in buttonViews)
+				{
+					if (kvp.Value != null)
+					{
+						foreach (global::Kampai.UI.View.StoreButtonView btn in kvp.Value)
+						{
+							if (btn != null && btn.gameObject != null)
+							{
+								global::UnityEngine.Object.Destroy(btn.gameObject);
+							}
+						}
+						kvp.Value.Clear();
+					}
+				}
+				buttonViews.Clear();
+			}
+		}
+
 		internal void AddStoreButton(global::Kampai.Game.StoreItemType type, global::Kampai.UI.View.StoreButtonView buttonView)
 		{
 			if (!buttonViews.ContainsKey(type))
 			{
 				buttonViews[type] = new global::System.Collections.Generic.List<global::Kampai.UI.View.StoreButtonView>();
 			}
-			buttonViews[type].Add(buttonView);
+			if (!buttonViews[type].Contains(buttonView))
+			{
+				buttonViews[type].Add(buttonView);
+			}
 		}
 
 		internal global::System.Collections.Generic.List<global::Kampai.UI.View.StoreButtonView> GetStoreButtonViews(global::Kampai.Game.StoreItemType type)

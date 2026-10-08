@@ -287,13 +287,22 @@ namespace Kampai.Game
 		{
 			if (definitions.marketplaceDefinition == null)
 			{
-				logger.Error("MarkMarketplaceDefinitions: marketplaceDefinition is NULL! Marketplace will not function.");
+				logger.Warning("MarkMarketplaceDefinitions: marketplaceDefinition is NULL! Marketplace functionality will be disabled.");
 				return;
 			}
 			MarkDefinitionAsUsed(definitions.marketplaceDefinition);
-			MarkDefinitionsAsUsed(definitions.marketplaceDefinition.itemDefinitions);
-			MarkDefinitionsAsUsed(definitions.marketplaceDefinition.slotDefinitions);
-			MarkDefinitionAsUsed(definitions.marketplaceDefinition.refreshTimerDefinition);
+			if (definitions.marketplaceDefinition.itemDefinitions != null)
+			{
+				MarkDefinitionsAsUsed(definitions.marketplaceDefinition.itemDefinitions);
+			}
+			if (definitions.marketplaceDefinition.slotDefinitions != null)
+			{
+				MarkDefinitionsAsUsed(definitions.marketplaceDefinition.slotDefinitions);
+			}
+			if (definitions.marketplaceDefinition.refreshTimerDefinition != null)
+			{
+				MarkDefinitionAsUsed(definitions.marketplaceDefinition.refreshTimerDefinition);
+			}
 		}
 
 		private void MarkMinionPartyDefinitions(global::Kampai.Game.Definitions definitions)

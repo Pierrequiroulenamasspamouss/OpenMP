@@ -36,7 +36,8 @@ namespace Kampai.Game
 			item = playerService.GetByInstanceId<global::Kampai.Game.MarketplaceSaleItem>(instanceId);
 			if (item != null)
 			{
-				int saleCancellationCost = definitionService.Get<global::Kampai.Game.MarketplaceDefinition>().SaleCancellationCost;
+				global::Kampai.Game.MarketplaceDefinition marketplaceDefinition = definitionService.Get<global::Kampai.Game.MarketplaceDefinition>();
+				int saleCancellationCost = (marketplaceDefinition != null) ? marketplaceDefinition.SaleCancellationCost : 0;
 				playerService.ProcessSaleCancel(saleCancellationCost, TransactionCallback);
 			}
 		}

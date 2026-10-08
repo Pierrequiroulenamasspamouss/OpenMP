@@ -24,10 +24,20 @@ namespace Kampai.Game
 			global::Kampai.Game.ConfigurationDefinition configurations = configService.GetConfigurations();
 			string clientVersion = clientVersionService.GetClientVersion();
 			logger.Info("CheckUpgradeCommand for '{0}'", clientVersion);
-			if (global::Kampai.Util.GameConstants.StaticConfig.DEBUG_ENABLED && clientVersion.Equals("0"))
+			if (configurations == null)
 			{
+				logger.Warning("CheckUpgradeCommand: ConfigurationDefinition is null");
 				return;
 			}
+			string serverUrl = global::Kampai.Util.GameConstants.StaticConfig.SERVER_URL ?? string.Empty;
+			string envType = serverUrl.Contains("localhost") ? "LOCAL" : "PROD";
+			string serverVersion = !string.IsNullOrEmpty(configurations.latestVersion) ? configurations.latestVersion : configurations.minimumVersion.ToString();
+
+			global::UnityEngine.Debug.LogError(string.Format("<color=yellow>[VERSION CHECK]</color> Server Version: <b>{0}</b> | Environment: <b>{1}</b> | Client Version: <b>{2}</b> | Server URL: <b>{3}</b>",
+				serverVersion, envType, clientVersion ?? "UNKNOWN", serverUrl));
+			logger.Error("[VERSION CHECK] Server Version: '{0}', Environment: '{1}', Client Version: '{2}', Server URL: '{3}'",
+				serverVersion, envType, clientVersion ?? "UNKNOWN", serverUrl);
+
 			if (clientVersion == null)
 			{
 				logger.Info("CheckUpgradeCommand: Client version is null");
