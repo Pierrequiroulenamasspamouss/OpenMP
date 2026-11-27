@@ -35,69 +35,6 @@ SubShader
   Blend [_SrcBlend] [_DstBlend]
   Offset [_OffsetFactor], [_OffsetUnits]
 
-
-  GLSLPROGRAM
-  #version 100
-
-  #ifdef VERTEX
-
-  attribute vec4 _glesVertex;
-  attribute vec4 _glesColor;
-
-  uniform highp mat4 glstate_matrix_mvp;
-  uniform mediump float _Gradient;
-  uniform lowp float _Size;
-
-  varying lowp vec4 xlv_COLOR;
-
-  void main()
-  {
-      lowp vec4 col = _glesColor;
-
-      mediump vec4 outCol;
-      outCol.xyz = col.xyz;
-      outCol.w = (col.w + _Size) * _Gradient;
-
-      gl_Position = glstate_matrix_mvp * _glesVertex;
-      xlv_COLOR = outCol;
-  }
-
-  #endif
-
-
-  #ifdef FRAGMENT
-
-  uniform lowp vec4 _Color;
-  uniform lowp float _Min;
-  uniform lowp float _Max;
-
-  varying lowp vec4 xlv_COLOR;
-
-  void main()
-  {
-      lowp vec4 result;
-
-      result.xyz = _Color.xyz * xlv_COLOR.xyz;
-      result.w = clamp(xlv_COLOR.w, _Min, _Max);
-
-      gl_FragData[0] = result;
-  }
-
-  #endif
-
-  ENDGLSL
- }
-
- Pass
- {
-  Tags { "LIGHTMODE"="ForwardBase" }
-
-  ZTest [_ZTest]
-  ZWrite [_ZWrite]
-  Cull [_Cull]
-  Blend [_SrcBlend] [_DstBlend]
-  Offset [_OffsetFactor], [_OffsetUnits]
-
   CGPROGRAM
   #pragma vertex vert
   #pragma fragment frag
