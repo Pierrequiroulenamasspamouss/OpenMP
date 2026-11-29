@@ -1,4 +1,4 @@
-namespace Kampai.Game
+﻿namespace Kampai.Game
 {
 	public class FacebookService : global::Kampai.Game.ISocialService
 	{
@@ -29,7 +29,16 @@ namespace Kampai.Game
 		private bool _useServerLogin = false;
 		private string _serverAccessToken = string.Empty;
 		private string _serverUserID = string.Empty;
-		private global::System.Collections.IEnumerator _loginCoroutine;
+
+		// Coroutine handles for cancellation
+		private global::System.Collections.IEnumerator _activeLoginCoroutine = null;
+		private global::System.Collections.IEnumerator _backgroundPollCoroutine = null;
+		private bool _backgroundPollRunning = false;
+
+		// Max poll attempts for active login (300 * 2s = 10 min)
+		private const int LOGIN_POLL_MAX_ATTEMPTS = 300;
+		// Background poll interval in seconds (checks every 15s indefinitely after a failed/timed-out login)
+		private const float BACKGROUND_POLL_INTERVAL = 15f;
 
 		[Inject]
 		public ILocalPersistanceService localPersistence { get; set; }
@@ -121,24 +130,23 @@ namespace Kampai.Game
 			logger.Debug("Discord: Login Source = {0}", LoginSource ?? "N/A");
 			if (!isKillSwitchEnabled)
 			{
-				if (_loginCoroutine != null)
+				if (localPersistence.GetData("SocialInProgress") != "True")
 				{
-					logger.Info("Discord: Stopping existing login coroutine to start a new one.");
-					routineRunner.StopCoroutine(_loginCoroutine);
-					_loginCoroutine = null;
-				}
-
-				localPersistence.PutData("SocialInProgress", "True");
-				_loginSuccessSignal = successSignal;
-				_loginFailureSignal = failureSignal;
-				if (_useServerLogin)
-				{
-					_loginCoroutine = LogInViaServer();
-					routineRunner.StartCoroutine(_loginCoroutine);
+					localPersistence.PutData("SocialInProgress", "True");
+					_loginSuccessSignal = successSignal;
+					_loginFailureSignal = failureSignal;
+					if (_useServerLogin)
+					{
+						routineRunner.StartCoroutine(LogInViaServer());
+					}
+					else
+					{
+						routineRunner.StartCoroutine(LogInWithReadPermissions("public_profile", "user_friends"));
+					}
 				}
 				else
 				{
-					routineRunner.StartCoroutine(LogInWithReadPermissions("public_profile", "user_friends"));
+					logger.Warning("Discord: Ignoring login attempt as another one is already in progress.");
 				}
 			}
 			else
@@ -227,35 +235,106 @@ namespace Kampai.Game
 			if (string.IsNullOrEmpty(uid)) { uid = "1000000000"; }
 			string loginUrl = global::Kampai.Util.GameConstants.Server.CDN_METADATA_URL + "/auth/discord/login?uid=" + uid;
 			OpenBrowserURL(loginUrl);
-			logger.Info("Discord: Opened Server Discord Login for {0}. Polling for token...", uid);
+			logger.Info("Discord: Opened browser for Discord login (uid={0}). Polling status...", uid);
+
+			int attempts = 0;
 			bool solved = false;
-			try
+			while (!solved && attempts < LOGIN_POLL_MAX_ATTEMPTS)
 			{
-				while (!solved)
+				attempts++;
+				yield return new global::UnityEngine.WaitForSeconds(2f);
+				logger.Debug("Discord: Poll attempt {0}/{1}", attempts, LOGIN_POLL_MAX_ATTEMPTS);
+				global::UnityEngine.WWW www = new global::UnityEngine.WWW(global::Kampai.Util.GameConstants.Server.CDN_METADATA_URL + "/auth/discord/status?uid=" + uid);
+				yield return www;
+				if (string.IsNullOrEmpty(www.error) && !string.IsNullOrEmpty(www.text))
 				{
-					yield return new global::UnityEngine.WaitForSeconds(2f);
-					using (var www = UnityEngine.Networking.UnityWebRequest.Get(global::Kampai.Util.GameConstants.Server.CDN_METADATA_URL + "/auth/discord/status?uid=" + uid))
+					global::System.Collections.Generic.Dictionary<string, object> result = global::Discord.MiniJSON.Json.Deserialize(www.text) as global::System.Collections.Generic.Dictionary<string, object>;
+					if (result != null && result.ContainsKey("status") && result["status"].ToString() == "success")
 					{
-						yield return www.SendWebRequest();
-						if (www.result == UnityEngine.Networking.UnityWebRequest.Result.Success && !string.IsNullOrEmpty(www.downloadHandler.text))
-						{
-							global::System.Collections.Generic.Dictionary<string, object> result = global::Discord.MiniJSON.Json.Deserialize(www.downloadHandler.text) as global::System.Collections.Generic.Dictionary<string, object>;
-							if (result != null && result.ContainsKey("status") && result["status"].ToString() == "success")
-							{
-								_serverAccessToken = result["token"].ToString();
-								_serverUserID = result["uid"].ToString();
-								solved = true;
-							}
-						}
+						_serverAccessToken = result["token"].ToString();
+						_serverUserID = result["uid"].ToString();
+						solved = true;
 					}
 				}
-				localPersistence.PutData("Discord_AccessToken", _serverAccessToken);
-				localPersistence.PutData("Discord_UserID", _serverUserID);
-				_loginSuccessSignal.Dispatch(this);
+				else if (!string.IsNullOrEmpty(www.error))
+				{
+					logger.Warning("Discord: Poll error: {0}", www.error);
+				}
 			}
-			finally
+
+			if (solved)
 			{
 				localPersistence.PutData("SocialInProgress", "False");
+				localPersistence.PutData("Discord_AccessToken", _serverAccessToken);
+				localPersistence.PutData("Discord_UserID", _serverUserID);
+				_backgroundPollRunning = false;
+				logger.Info("Discord: Login successful for uid={0}", _serverUserID);
+				_loginSuccessSignal.Dispatch(this);
+			}
+			else
+			{
+				// Timed out - release deadlock flag and start background poller
+				logger.Warning("Discord: Active poll timed out after {0} attempts. Starting background poller.", LOGIN_POLL_MAX_ATTEMPTS);
+				localPersistence.PutData("SocialInProgress", "False");
+				if (_loginFailureSignal != null)
+				{
+					_loginFailureSignal.Dispatch(this);
+				}
+				if (!_backgroundPollRunning)
+				{
+					_backgroundPollRunning = true;
+					_backgroundPollCoroutine = BackgroundDiscordPoll(uid);
+					routineRunner.StartCoroutine(_backgroundPollCoroutine);
+				}
+			}
+		}
+
+		// Periodic background poller - runs every BACKGROUND_POLL_INTERVAL seconds until logged in
+		private global::System.Collections.IEnumerator BackgroundDiscordPoll(string uid)
+		{
+			logger.Info("Discord: Background poller started for uid={0}", uid);
+			while (!isLoggedIn)
+			{
+				yield return new global::UnityEngine.WaitForSeconds(BACKGROUND_POLL_INTERVAL);
+				if (isLoggedIn) break;
+				logger.Debug("Discord: Background poll check for uid={0}", uid);
+				global::UnityEngine.WWW www = new global::UnityEngine.WWW(global::Kampai.Util.GameConstants.Server.CDN_METADATA_URL + "/auth/discord/status?uid=" + uid);
+				yield return www;
+				if (string.IsNullOrEmpty(www.error) && !string.IsNullOrEmpty(www.text))
+				{
+					global::System.Collections.Generic.Dictionary<string, object> result = global::Discord.MiniJSON.Json.Deserialize(www.text) as global::System.Collections.Generic.Dictionary<string, object>;
+					if (result != null && result.ContainsKey("status") && result["status"].ToString() == "success")
+					{
+						_serverAccessToken = result["token"].ToString();
+						_serverUserID = result["uid"].ToString();
+						localPersistence.PutData("SocialInProgress", "False");
+						localPersistence.PutData("Discord_AccessToken", _serverAccessToken);
+						localPersistence.PutData("Discord_UserID", _serverUserID);
+						_backgroundPollRunning = false;
+						logger.Info("Discord: Background poller detected successful login for uid={0}", _serverUserID);
+						if (_loginSuccessSignal != null)
+						{
+							_loginSuccessSignal.Dispatch(this);
+						}
+						yield break;
+					}
+				}
+			}
+			_backgroundPollRunning = false;
+			logger.Info("Discord: Background poller stopped (isLoggedIn={0})", isLoggedIn);
+		}
+
+		// Called by DiscordLoginResumeMonitor when app regains focus while login was pending
+		public void ResumePollingIfNeeded()
+		{
+			if (!isLoggedIn && !_backgroundPollRunning)
+			{
+				string uid = localPersistence.GetData("UserID");
+				if (string.IsNullOrEmpty(uid)) return;
+				logger.Info("Discord: App resumed, restarting background poll for uid={0}", uid);
+				_backgroundPollRunning = true;
+				_backgroundPollCoroutine = BackgroundDiscordPoll(uid);
+				routineRunner.StartCoroutine(_backgroundPollCoroutine);
 			}
 		}
 
@@ -282,9 +361,9 @@ namespace Kampai.Game
 					SetInit();
 				}
 			}
-			catch (global::System.Exception ex)
+			catch (global::System.NotImplementedException)
 			{
-				logger.Info("Discord SDK initialization failed: {0}. Falling back to Server Login.", ex.Message);
+				logger.Info("Discord SDK implies NotImplementedException. Falling back to Server Login.");
 				_useServerLogin = true;
 				_initSuccessSignal.Dispatch(this);
 			}
@@ -481,23 +560,21 @@ namespace Kampai.Game
 		{
 			string url = string.Format("http://" + global::Kampai.Util.GameConstants.Server.SERVER_URL + "/api/{0}/icon.png", id);
 			logger.Info("Discord: Download user picture URL: {0}", url);
-			using (var www = UnityEngine.Networking.UnityWebRequestTexture.GetTexture(url))
+			global::UnityEngine.WWW www = new global::UnityEngine.WWW(url);
+			yield return www;
+			if (!string.IsNullOrEmpty(www.error) || www.texture == null)
 			{
-				yield return www.SendWebRequest();
-				if (www.result != UnityEngine.Networking.UnityWebRequest.Result.Success)
+				logger.Warning("Discord: Download picture failed with error {0}", www.error);
+			}
+			else
+			{
+				global::UnityEngine.Texture texture = www.texture;
+				if (texture.width > 8 && texture.height > 8)
 				{
-					logger.Warning("Discord: Download picture failed with error {0}", www.error);
-				}
-				else
-				{
-					global::UnityEngine.Texture2D texture = UnityEngine.Networking.DownloadHandlerTexture.GetContent(www);
-					if (texture != null && texture.width > 8 && texture.height > 8)
+					userPictures[id] = texture;
+					if (friends.ContainsKey(id))
 					{
-						userPictures[id] = texture;
-						if (friends.ContainsKey(id))
-						{
-							friends[id].SetTexture(texture, global::UnityEngine.Vector2.zero);
-						}
+						friends[id].SetTexture(texture, global::UnityEngine.Vector2.zero);
 					}
 				}
 			}
@@ -515,6 +592,9 @@ namespace Kampai.Game
 		public void Logout()
 		{
 			logger.Debug("Discord: Logout");
+			// Stop background poller if running
+			_backgroundPollRunning = false;
+			_backgroundPollCoroutine = null;
 			if (global::Discord.Unity.FB.IsInitialized)
 			{
 				global::Discord.Unity.FB.LogOut();
@@ -523,6 +603,7 @@ namespace Kampai.Game
 			_serverUserID = string.Empty;
 			localPersistence.PutData("Discord_AccessToken", "");
 			localPersistence.PutData("Discord_UserID", "");
+			localPersistence.PutData("SocialInProgress", "False");
 			friends.Clear();
 		}
 

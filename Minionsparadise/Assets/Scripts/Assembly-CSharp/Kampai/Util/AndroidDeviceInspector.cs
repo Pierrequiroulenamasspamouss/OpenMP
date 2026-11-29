@@ -27,7 +27,7 @@ namespace Kampai.Util
 
 		public int GetTargetFrameRate(global::Kampai.Util.DeviceInformation device)
 		{
-			return 30;
+			return 120;
 		}
 	}
 }

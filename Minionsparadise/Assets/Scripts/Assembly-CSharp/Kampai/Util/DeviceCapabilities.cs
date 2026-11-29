@@ -6,6 +6,10 @@ namespace Kampai.Util
 
 		public global::Kampai.Util.TargetPerformance GetTargetPerformance(global::Kampai.Util.IKampaiLogger logger, global::UnityEngine.RuntimePlatform platform, global::Kampai.Util.DeviceInformation info)
 		{
+			if (platform == global::UnityEngine.RuntimePlatform.WindowsPlayer || platform == global::UnityEngine.RuntimePlatform.WindowsEditor || platform == global::UnityEngine.RuntimePlatform.OSXPlayer || platform == global::UnityEngine.RuntimePlatform.OSXEditor)
+			{
+				return global::Kampai.Util.TargetPerformance.HIGH;
+			}
 			global::System.Collections.Generic.List<global::Kampai.Util.IDeviceInspector> list = new global::System.Collections.Generic.List<global::Kampai.Util.IDeviceInspector>();
 			list.Add(new global::Kampai.Util.AndroidDeviceInspector());
 			list.Add(new global::Kampai.Util.IOSDeviceInspector(logger));
@@ -24,6 +28,10 @@ namespace Kampai.Util
 
 		public int GetTargetFrameRate(global::Kampai.Util.IKampaiLogger logger, global::UnityEngine.RuntimePlatform platform, global::Kampai.Util.DeviceInformation info)
 		{
+			if (platform == global::UnityEngine.RuntimePlatform.WindowsPlayer || platform == global::UnityEngine.RuntimePlatform.WindowsEditor || platform == global::UnityEngine.RuntimePlatform.OSXPlayer || platform == global::UnityEngine.RuntimePlatform.OSXEditor)
+			{
+				return 120;
+			}
 			global::System.Collections.Generic.List<global::Kampai.Util.IDeviceInspector> list = new global::System.Collections.Generic.List<global::Kampai.Util.IDeviceInspector>();
 			list.Add(new global::Kampai.Util.AndroidDeviceInspector());
 			list.Add(new global::Kampai.Util.IOSDeviceInspector(logger));
@@ -36,8 +44,8 @@ namespace Kampai.Util
 					return item.GetTargetFrameRate(info);
 				}
 			}
-			logger.Log(global::Kampai.Util.KampaiLogLevel.Info, "Unknown platform {0}; defaulting to 30 FPS", platform.ToString());
-			return 30;
+			logger.Log(global::Kampai.Util.KampaiLogLevel.Info, "Unknown platform {0}; defaulting to 120 FPS", platform.ToString());
+			return 120;
 		}
 
 		public static bool IsTablet()

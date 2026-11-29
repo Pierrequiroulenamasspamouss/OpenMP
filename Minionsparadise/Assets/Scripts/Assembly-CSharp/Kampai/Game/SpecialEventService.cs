@@ -13,6 +13,10 @@ namespace Kampai.Game
 
 		public bool IsSpecialEventActive()
 		{
+			if (playerService != null && playerService.GetHighestFtueCompleted() < 999999)
+			{
+				return false;
+			}
 			if (global::UnityEngine.PlayerPrefs.GetInt("xmas_event_override", 0) == 1)
 			{
 				return true;

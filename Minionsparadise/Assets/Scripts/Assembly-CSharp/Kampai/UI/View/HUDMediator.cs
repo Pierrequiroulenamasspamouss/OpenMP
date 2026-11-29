@@ -314,7 +314,7 @@ namespace Kampai.UI.View
 		private void CheckStorageExpansionLimitReached()
 		{
 			global::Kampai.Game.StorageBuilding byInstanceId = playerService.GetByInstanceId<global::Kampai.Game.StorageBuilding>(314);
-			if (byInstanceId.CurrentStorageBuildingLevel == byInstanceId.Definition.StorageUpgrades.Count - 1)
+			if (byInstanceId != null && byInstanceId.Definition != null && byInstanceId.Definition.StorageUpgrades != null && byInstanceId.CurrentStorageBuildingLevel == byInstanceId.Definition.StorageUpgrades.Count - 1)
 			{
 				view.StorageExpandButton.gameObject.SetActive(false);
 			}

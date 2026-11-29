@@ -33,18 +33,17 @@ namespace Kampai.Util
                 {
                     if (sdkVersion >= 33) // Android 13
                     {
-                        // API 33+ uses granular media permissions
+                        // API 33+ uses granular media permissions & post notifications
                         if (!HasPermission("android.permission.READ_MEDIA_AUDIO")) permissionsToRequest.Add("android.permission.READ_MEDIA_AUDIO");
                         if (!HasPermission("android.permission.READ_MEDIA_IMAGES")) permissionsToRequest.Add("android.permission.READ_MEDIA_IMAGES");
                         if (!HasPermission("android.permission.READ_MEDIA_VIDEO")) permissionsToRequest.Add("android.permission.READ_MEDIA_VIDEO");
+                        if (!HasPermission("android.permission.POST_NOTIFICATIONS")) permissionsToRequest.Add("android.permission.POST_NOTIFICATIONS");
                     }
                     else
                     {
                         if (!HasPermission("android.permission.READ_EXTERNAL_STORAGE")) permissionsToRequest.Add("android.permission.READ_EXTERNAL_STORAGE");
                         if (!HasPermission("android.permission.WRITE_EXTERNAL_STORAGE")) permissionsToRequest.Add("android.permission.WRITE_EXTERNAL_STORAGE");
                     }
-
-                    if (!HasPermission("android.permission.READ_PHONE_STATE")) permissionsToRequest.Add("android.permission.READ_PHONE_STATE");
 
                     if (permissionsToRequest.Count > 0)
                     {

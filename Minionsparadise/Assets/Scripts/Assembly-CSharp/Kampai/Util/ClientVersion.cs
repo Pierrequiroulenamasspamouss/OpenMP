@@ -21,7 +21,21 @@ namespace Kampai.Util
 				}
 				else
 				{
-					clientVersion = global::Kampai.Util.Native.BundleVersion.Split('.')[2];
+					string rawVersion = global::Kampai.Util.Native.BundleVersion;
+					string[] parts = rawVersion.Split('.');
+					int major, minor, patch;
+					if (parts.Length == 3 && int.TryParse(parts[0], out major) && int.TryParse(parts[1], out minor) && int.TryParse(parts[2], out patch))
+					{
+						clientVersion = (major * 10000 + minor * 100 + patch).ToString();
+					}
+					else if (parts.Length > 2)
+					{
+						clientVersion = parts[2];
+					}
+					else
+					{
+						clientVersion = rawVersion;
+					}
 				}
 			}
 			return clientVersion;
