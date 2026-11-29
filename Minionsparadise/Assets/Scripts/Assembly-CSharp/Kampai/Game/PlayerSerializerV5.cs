@@ -53,21 +53,24 @@ namespace Kampai.Game
 					}
 				}
 				global::Kampai.Game.PurchasedLandExpansion byInstanceId = player.GetByInstanceId<global::Kampai.Game.PurchasedLandExpansion>(354);
-				if (byInstanceId.HasPurchased(1579032) && !byInstanceId.HasPurchased(1579033))
+				if (byInstanceId != null)
 				{
-					byInstanceId.PurchasedExpansions.Add(1579033);
-				}
-				if (byInstanceId.HasPurchased(1973790) && !byInstanceId.HasPurchased(1973791))
-				{
-					byInstanceId.PurchasedExpansions.Add(1973791);
-				}
-				if (byInstanceId.HasPurchased(2960685) && !byInstanceId.HasPurchased(2960686))
-				{
-					byInstanceId.PurchasedExpansions.Add(2960686);
-				}
-				if (byInstanceId.HasPurchased(3355443) && !byInstanceId.HasPurchased(3355444))
-				{
-					byInstanceId.PurchasedExpansions.Add(3355444);
+					if (byInstanceId.HasPurchased(1579032) && !byInstanceId.HasPurchased(1579033))
+					{
+						byInstanceId.PurchasedExpansions.Add(1579033);
+					}
+					if (byInstanceId.HasPurchased(1973790) && !byInstanceId.HasPurchased(1973791))
+					{
+						byInstanceId.PurchasedExpansions.Add(1973791);
+					}
+					if (byInstanceId.HasPurchased(2960685) && !byInstanceId.HasPurchased(2960686))
+					{
+						byInstanceId.PurchasedExpansions.Add(2960686);
+					}
+					if (byInstanceId.HasPurchased(3355443) && !byInstanceId.HasPurchased(3355444))
+					{
+						byInstanceId.PurchasedExpansions.Add(3355444);
+					}
 				}
 				player.Version = 5;
 			}

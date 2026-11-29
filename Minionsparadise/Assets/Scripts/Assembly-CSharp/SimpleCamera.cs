@@ -16,7 +16,6 @@ public class SimpleCamera : global::UnityEngine.MonoBehaviour
 
 	private void Start()
 	{
-		global::UnityEngine.Application.targetFrameRate = 60;
 		global::UnityEngine.Vector3 inNormal = new global::UnityEngine.Vector3(0f, 1f, 0f);
 		global::UnityEngine.Vector3 inPoint = new global::UnityEngine.Vector3(0f, 0f, 0f);
 		groundPlane = new global::UnityEngine.Plane(inNormal, inPoint);

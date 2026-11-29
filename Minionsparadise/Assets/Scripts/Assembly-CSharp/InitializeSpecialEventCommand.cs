@@ -19,6 +19,11 @@ public class InitializeSpecialEventCommand : global::strange.extensions.command.
 
 	public override void Execute()
 	{
+		if (playerService != null && playerService.GetHighestFtueCompleted() < 999999)
+		{
+			logger.Info("InitializeSpecialEventCommand: Skipping special events because FTUE is not completed.");
+			return;
+		}
 		bool xmasOverride = global::UnityEngine.PlayerPrefs.GetInt("xmas_event_override", 0) == 1;
 		foreach (global::Kampai.Game.SpecialEventItemDefinition item in definitionService.GetAll<global::Kampai.Game.SpecialEventItemDefinition>())
 		{

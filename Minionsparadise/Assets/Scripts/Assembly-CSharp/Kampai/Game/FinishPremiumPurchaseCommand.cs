@@ -68,6 +68,10 @@ namespace Kampai.Game
 		{
 			logger.Debug("[NCS] FinishPremiumPurchaseCommand.Execute()");
 			global::Kampai.Game.Transaction.TransactionDefinition reward = GetReward();
+			if (!string.IsNullOrEmpty(ExternalIdentifier))
+			{
+				playerService.CancelPendingTransaction(ExternalIdentifier);
+			}
 			if (reward == null)
 			{
 				logger.Log(global::Kampai.Util.KampaiLogLevel.Error, "{0} unknown SKU", ExternalIdentifier);

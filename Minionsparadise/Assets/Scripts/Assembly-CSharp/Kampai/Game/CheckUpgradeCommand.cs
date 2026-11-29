@@ -73,6 +73,9 @@ namespace Kampai.Game
 			else
 			{
 				logger.Log(global::Kampai.Util.KampaiLogLevel.Info, "CheckUpgradeCommand: Going to force client to upgrade");
+				global::Kampai.ForcedUpgrade.View.ForcedUpgradeMediator.LatestVersion = serverVersion;
+				global::UnityEngine.PlayerPrefs.SetString("LatestConfigVersion", serverVersion);
+				global::UnityEngine.PlayerPrefs.Save();
 				showForcedClientUpgradeScreenSignal.Dispatch();
 			}
 		}

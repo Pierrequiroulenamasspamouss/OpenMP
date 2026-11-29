@@ -335,6 +335,7 @@ namespace Kampai.UI.View
 				m_modActionItems.Add(new ModActionItem { id = "lang", getLabel = GetLanguageButtonLabel, onClick = OnLanguageButtonClicked });
 				m_modActionItems.Add(new ModActionItem { id = "night", getLabel = GetNightModeButtonLabel, onClick = OnNightToggleClicked });
 				m_modActionItems.Add(new ModActionItem { id = "offline", getLabel = GetOfflineModeButtonLabel, onClick = OnOfflineToggleClicked });
+				m_modActionItems.Add(new ModActionItem { id = "fps", getLabel = GetFPSButtonLabel, onClick = OnFPSToggleClicked });
 				m_modActionItems.Add(new ModActionItem { id = "xmas", getLabel = GetChristmasEventButtonLabel, onClick = OnChristmasEventClicked });
 				m_modActionItems.Add(new ModActionItem { id = "buildings", getLabel = GetLimitedBuildingsButtonLabel, onClick = OnLimitedBuildingsClicked });
 				m_modActionItems.Add(new ModActionItem { id = "minion", getLabel = delegate { return "CLAIM XMAS MINION"; }, onClick = OnChristmasMinionClicked });
@@ -463,6 +464,63 @@ namespace Kampai.UI.View
 		{
 			bool offline = prefs.GetDevicePrefs().OfflineMode_Pref;
 			return "OFFLINE: " + (offline ? "ON" : "OFF");
+		}
+
+		private string GetFPSButtonLabel()
+		{
+			int fps = 120;
+			if (prefs != null && prefs.GetDevicePrefs() != null)
+			{
+				int saved = prefs.GetDevicePrefs().TargetFPS_Pref;
+				if (saved != 0)
+				{
+					fps = saved;
+				}
+			}
+			return "MAX FPS: " + ((fps == -1) ? "UNCAPPED" : fps.ToString());
+		}
+
+		private void OnFPSToggleClicked()
+		{
+			if (Time.time - m_lastClickTime < CLICK_DEBOUNCE) return;
+			m_lastClickTime = Time.time;
+
+			int currentFps = 120;
+			if (prefs != null && prefs.GetDevicePrefs() != null)
+			{
+				int saved = prefs.GetDevicePrefs().TargetFPS_Pref;
+				if (saved != 0)
+				{
+					currentFps = saved;
+				}
+			}
+
+			int nextFps = 120;
+			if (currentFps == 120)
+			{
+				nextFps = 60;
+			}
+			else if (currentFps == 60)
+			{
+				nextFps = 30;
+			}
+			else
+			{
+				nextFps = 120;
+			}
+
+			if (prefs != null && prefs.GetDevicePrefs() != null)
+			{
+				prefs.GetDevicePrefs().TargetFPS_Pref = nextFps;
+				saveDevicePrefsSignal.Dispatch();
+			}
+
+			QualitySettings.vSyncCount = 0;
+			Application.targetFrameRate = nextFps;
+
+			UpdateModButtonLabels();
+			soundFXSignal.Dispatch("Play_minion_confirm_select_01");
+			Debug.Log(string.Format("[ModsMediator] Target FPS set to: {0}", nextFps));
 		}
 
 		private string GetChristmasEventButtonLabel()

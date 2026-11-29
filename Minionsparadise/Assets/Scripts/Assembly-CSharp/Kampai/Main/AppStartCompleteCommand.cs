@@ -22,6 +22,9 @@ namespace Kampai.Main
 		[Inject]
 		public global::Kampai.Util.DeviceInformation deviceInformation { get; set; }
 
+		[Inject]
+		public global::Kampai.Game.IDevicePrefsService devicePrefsService { get; set; }
+
 		public override void Execute()
 		{
 			if (!currencyService.IsRefreshingCatalog)
@@ -40,7 +43,22 @@ namespace Kampai.Main
 			}
 			showAllWayFindersSignal.Dispatch();
 			gameLoadedModel.gameLoaded = true;
-			global::UnityEngine.Application.targetFrameRate = new global::Kampai.Util.DeviceCapabilities().GetTargetFrameRate(logger, global::UnityEngine.Application.platform, deviceInformation);
+			int targetFps = 120;
+			if (devicePrefsService != null && devicePrefsService.GetDevicePrefs() != null)
+			{
+				int pref = devicePrefsService.GetDevicePrefs().TargetFPS_Pref;
+				if (pref != 0)
+				{
+					targetFps = pref;
+				}
+			}
+			else
+			{
+				targetFps = new global::Kampai.Util.DeviceCapabilities().GetTargetFrameRate(logger, global::UnityEngine.Application.platform, deviceInformation);
+			}
+			global::UnityEngine.QualitySettings.vSyncCount = 0;
+			global::UnityEngine.Application.targetFrameRate = targetFps;
+			logger.Log(global::Kampai.Util.KampaiLogLevel.Info, string.Format("Target Frame Rate set to: {0} (vSyncCount: {1})", targetFps, global::UnityEngine.QualitySettings.vSyncCount));
 			long num = TimeUtil.CurrentTimeMillis() - global::Kampai.Util.Native.GetAppStartupTime();
 			logger.Log(global::Kampai.Util.KampaiLogLevel.Error, true, string.Format("App Started: {0}", ((float)num / 1000f).ToString()));
 			gameLoadedModel.coldStartTime = num;

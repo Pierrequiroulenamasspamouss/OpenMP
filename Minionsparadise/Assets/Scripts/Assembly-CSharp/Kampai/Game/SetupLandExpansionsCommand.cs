@@ -26,7 +26,7 @@ namespace Kampai.Game
 			global::Kampai.Game.PurchasedLandExpansion byInstanceId = playerService.GetByInstanceId<global::Kampai.Game.PurchasedLandExpansion>(354);
 			foreach (global::Kampai.Game.LandExpansionDefinition item in all)
 			{
-				if (!byInstanceId.PurchasedExpansions.Contains(item.ExpansionID))
+				if (byInstanceId == null || !byInstanceId.PurchasedExpansions.Contains(item.ExpansionID))
 				{
 					global::Kampai.Game.BuildingDefinition buildingDefinition = definitionService.Get(item.BuildingDefinitionID) as global::Kampai.Game.BuildingDefinition;
 					global::Kampai.Game.LandExpansionBuilding landExpansionBuilding = buildingDefinition.Build() as global::Kampai.Game.LandExpansionBuilding;

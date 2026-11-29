@@ -51,7 +51,15 @@ namespace Kampai.UI
 
 		private void Update()
 		{
-			if ((filteringKernel == null && bufferSize > 0) || (filteringKernel != null && bufferSize != filteringKernel.Length))
+			int targetFps = global::UnityEngine.Application.targetFrameRate;
+			int desiredBufferSize = (targetFps > 0) ? targetFps : 60;
+			if (bufferSize != desiredBufferSize)
+			{
+				bufferSize = desiredBufferSize;
+				filteringKernel = new float[bufferSize];
+				currentSample = 0;
+			}
+			else if ((filteringKernel == null && bufferSize > 0) || (filteringKernel != null && bufferSize != filteringKernel.Length))
 			{
 				filteringKernel = new float[bufferSize];
 			}

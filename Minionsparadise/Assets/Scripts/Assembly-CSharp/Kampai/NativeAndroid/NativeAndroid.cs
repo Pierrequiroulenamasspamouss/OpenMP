@@ -134,24 +134,32 @@ namespace Kampai.Util
 						int notifId = string.IsNullOrEmpty(type) ? 1001 : global::System.Math.Abs(type.GetHashCode());
 						using (global::UnityEngine.AndroidJavaObject notifManager = currentActivity.Call<global::UnityEngine.AndroidJavaObject>("getSystemService", "notification"))
 						{
-							using (global::UnityEngine.AndroidJavaObject builder = new global::UnityEngine.AndroidJavaObject("android.app.Notification$Builder", currentActivity, "game_notifications"))
+							using (global::UnityEngine.AndroidJavaClass versionClass = new global::UnityEngine.AndroidJavaClass("android.os.Build$VERSION"))
 							{
-								builder.Call<global::UnityEngine.AndroidJavaObject>("setContentTitle", title ?? "Minions Paradise");
-								builder.Call<global::UnityEngine.AndroidJavaObject>("setContentText", text ?? "");
-								builder.Call<global::UnityEngine.AndroidJavaObject>("setAutoCancel", true);
-
-								// Small icon from app info
-								using (global::UnityEngine.AndroidJavaObject appInfo = currentActivity.Call<global::UnityEngine.AndroidJavaObject>("getApplicationInfo"))
+								int sdkInt = versionClass.GetStatic<int>("SDK_INT");
+								// On Android 8.0+ (API 26+), Builder constructor requires channel ID.
+								// On Android 4.4 - 7.1 (API 19-25), Builder constructor only takes Context.
+								using (global::UnityEngine.AndroidJavaObject builder = (sdkInt >= 26)
+									? new global::UnityEngine.AndroidJavaObject("android.app.Notification$Builder", currentActivity, "game_notifications")
+									: new global::UnityEngine.AndroidJavaObject("android.app.Notification$Builder", currentActivity))
 								{
-									int iconResId = appInfo.Get<int>("icon");
-									if (iconResId <= 0) { iconResId = 17301651; } // android.R.drawable.sym_def_app_icon
-									builder.Call<global::UnityEngine.AndroidJavaObject>("setSmallIcon", iconResId);
-								}
+									builder.Call<global::UnityEngine.AndroidJavaObject>("setContentTitle", title ?? "Minions Paradise");
+									builder.Call<global::UnityEngine.AndroidJavaObject>("setContentText", text ?? "");
+									builder.Call<global::UnityEngine.AndroidJavaObject>("setAutoCancel", true);
 
-								using (global::UnityEngine.AndroidJavaObject notification = builder.Call<global::UnityEngine.AndroidJavaObject>("build"))
-								{
-									notifManager.Call("notify", notifId, notification);
-									global::UnityEngine.Debug.Log(string.Format("[NativeAndroid] Local notification posted: {0} ({1})", title, type));
+									// Small icon from app info
+									using (global::UnityEngine.AndroidJavaObject appInfo = currentActivity.Call<global::UnityEngine.AndroidJavaObject>("getApplicationInfo"))
+									{
+										int iconResId = appInfo.Get<int>("icon");
+										if (iconResId <= 0) { iconResId = 17301651; } // android.R.drawable.sym_def_app_icon
+										builder.Call<global::UnityEngine.AndroidJavaObject>("setSmallIcon", iconResId);
+									}
+
+									using (global::UnityEngine.AndroidJavaObject notification = builder.Call<global::UnityEngine.AndroidJavaObject>("build"))
+									{
+										notifManager.Call("notify", notifId, notification);
+										global::UnityEngine.Debug.Log(string.Format("[NativeAndroid] Local notification posted: {0} ({1})", title, type));
+									}
 								}
 							}
 						}
@@ -240,7 +248,17 @@ namespace Kampai.Util
 
 		public int GetAndroidOSVersion()
 		{
-			return 29;
+			try
+			{
+				using (global::UnityEngine.AndroidJavaClass versionClass = new global::UnityEngine.AndroidJavaClass("android.os.Build$VERSION"))
+				{
+					return versionClass.GetStatic<int>("SDK_INT");
+				}
+			}
+			catch
+			{
+				return 19;
+			}
 		}
 
 		public string GetPersistentDataPath()

@@ -4,7 +4,7 @@ namespace Kampai.Util
 	{
 		public bool IsSupported(global::UnityEngine.RuntimePlatform platform)
 		{
-			return false;
+			return platform == global::UnityEngine.RuntimePlatform.WindowsEditor || platform == global::UnityEngine.RuntimePlatform.OSXEditor;
 		}
 
 		public global::Kampai.Util.TargetPerformance CaluclateTargetPerformance(global::Kampai.Util.DeviceInformation device)
@@ -14,7 +14,7 @@ namespace Kampai.Util
 
 		public int GetTargetFrameRate(global::Kampai.Util.DeviceInformation device)
 		{
-			return 60;
+			return 120;
 		}
 	}
 }

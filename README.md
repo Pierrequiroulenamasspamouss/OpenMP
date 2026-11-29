@@ -2,6 +2,14 @@
 
 Welcome to the **Minions Paradise** preservation and modification project. This repository contains the client-side code and server-side infrastructure required to run a custom version of EA's *Minions Paradise* (v5.3.x).
 
+This version based on Unity 5 is aimed at 
+- Old Android versions (Android 4-9)
+- Windows 32 bit
+- Windows 64 bit
+- iOS 
+- PSVita
+- PS4
+
 ## Project Overview
 
 This project aims to revitalize the game by removing its original reliance on external EA servers and `.unity3d` asset bundles. The client has been modified to load assets directly from local storage, and a custom Flask server provides all necessary backend services.

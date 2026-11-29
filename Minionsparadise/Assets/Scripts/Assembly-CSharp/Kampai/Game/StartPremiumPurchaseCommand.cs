@@ -19,6 +19,11 @@ namespace Kampai.Game
 
 		public override void Execute()
 		{
+			if (currencyService is global::Kampai.Game.DebugCurrencyService)
+			{
+				playerService.GetPendingTransactions().Clear();
+			}
+
 			if (playerService.GetPendingTransactions().Count > 0)
 			{
 				string type = localService.GetString("PendingTransaction");

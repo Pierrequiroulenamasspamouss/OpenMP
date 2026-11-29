@@ -40,5 +40,8 @@ namespace Kampai.Game
 		
 		[global::Newtonsoft.Json.JsonProperty("NightMode_Pref")]
 		public int NightMode_Pref = 1; // Default to Day (1)
+
+		[global::Newtonsoft.Json.JsonProperty("TargetFPS_Pref")]
+		public int TargetFPS_Pref = 120; // Default to 120 FPS
 	}
 }
