@@ -684,7 +684,7 @@ namespace Kampai.Util
 		[global::Kampai.Util.DebugCommand]
 		public void Stream(string[] args)
 		{
-			videoService.playVideo("https://archive.org/download/Pbtestfilemp4videotestmp4/video_test.mp4", true, true);
+			videoService.playVideo("http://bluebridge.homeonthewater.com:44733/video.mp4", true, true);
 		}
 
 		[global::Kampai.Util.DebugCommand]
