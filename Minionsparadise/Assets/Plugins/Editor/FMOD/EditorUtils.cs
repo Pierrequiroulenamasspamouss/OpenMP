@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using System.Collections;
@@ -158,7 +158,9 @@ namespace FMODUnity
                     return FMODPlatform.Linux;
                 case BuildTarget.StandaloneOSXIntel:
                 case BuildTarget.StandaloneOSXIntel64:
-                case BuildTarget.StandaloneOSXUniversal:
+#if UNITY_2017_3_OR_NEWER
+                case BuildTarget.StandaloneOSX:
+#endif
                     return FMODPlatform.Mac;
                 case BuildTarget.StandaloneWindows:
                 case BuildTarget.StandaloneWindows64:

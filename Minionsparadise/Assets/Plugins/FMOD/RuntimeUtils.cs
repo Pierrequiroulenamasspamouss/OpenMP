@@ -137,7 +137,11 @@ namespace FMODUnity
 
             if (rigidbody)
             {
+#if UNITY_6000_0_OR_NEWER
+                attributes.velocity = rigidbody.linearVelocity.ToFMODVector();
+#else
                 attributes.velocity = rigidbody.velocity.ToFMODVector();
+#endif
             }
 
             return attributes;
@@ -149,7 +153,11 @@ namespace FMODUnity
 
             if (rigidbody)
             {
+#if UNITY_6000_0_OR_NEWER
+                attributes.velocity = rigidbody.linearVelocity.ToFMODVector();
+#else
                 attributes.velocity = rigidbody.velocity.ToFMODVector();
+#endif
             }
 
             return attributes;

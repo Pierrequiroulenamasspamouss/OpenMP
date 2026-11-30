@@ -31,7 +31,11 @@ namespace FMOD.Studio
 			};
 			if ((bool)rigidbody)
 			{
+#if UNITY_6000_0_OR_NEWER
+				result.velocity = rigidbody.linearVelocity.toFMODVector();
+#else
 				result.velocity = rigidbody.velocity.toFMODVector();
+#endif
 			}
 			return result;
 		}

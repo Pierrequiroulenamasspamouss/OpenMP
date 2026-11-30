@@ -9,7 +9,7 @@ PlayerSettings:
   targetDevice: 2
   useOnDemandResources: 0
   accelerometerFrequency: 0
-  companyName: Electronic Arts x AireDuCercle
+  companyName: ElectronicArts
   productName: Minions Paradise
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
@@ -92,14 +92,14 @@ PlayerSettings:
     16:9: 1
     Others: 1
   bundleIdentifier: com.ea.gp.minions
-  bundleVersion: 0.0.6
+  bundleVersion: 0.0.7
   preloadedAssets: []
   metroEnableIndependentInputSource: 0
   metroEnableLowLatencyPresentationAPI: 0
   xboxOneDisableKinectGpuReservation: 0
   virtualRealitySupported: 0
   productGUID: b9047685a5f62504b9004c334ab4455b
-  AndroidBundleVersionCode: 0
+  AndroidBundleVersionCode: 7
   AndroidMinSdkVersion: 9
   AndroidPreferredInstallLocation: 0
   aotOptions: 

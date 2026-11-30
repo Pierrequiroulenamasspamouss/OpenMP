@@ -6,14 +6,14 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   m_Scenes:
   - enabled: 1
-    path: Assets/_Kampai_/Scenes/Initialize.unity
+    path: Assets/_Game/Scenes/Initialize.unity
   - enabled: 1
-    path: Assets/_Kampai_/Scenes/Main.unity
+    path: Assets/_Game/Scenes/Main.unity
   - enabled: 1
-    path: Assets/_Kampai_/Scenes/UI.unity
+    path: Assets/_Game/Scenes/UI.unity
   - enabled: 1
-    path: Assets/_Kampai_/Scenes/Game.unity
+    path: Assets/_Game/Scenes/Game.unity
   - enabled: 1
-    path: Assets/_Kampai_/Scenes/Fatal.unity
+    path: Assets/_Game/Scenes/Fatal.unity
   - enabled: 1
-    path: Assets/_Kampai_/Scenes/ForcedUpgrade.unity
+    path: Assets/_Game/Scenes/ForcedUpgrade.unity
