@@ -2712,6 +2712,8 @@ MonoBehaviour:
   messageText: {fileID: 116}
   continueText: {fileID: 105}
   settingsText: {fileID: 122}
+  panel_CTA_1up: {fileID: 0}
+  panel_CTA_2up: {fileID: 0}
 --- !u!114 &134
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3008,6 +3010,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1825004487}
   - component: {fileID: 1825004486}
+  - component: {fileID: 1825004488}
   m_Layer: 0
   m_Name: DiscordController
   m_TagString: Untagged
@@ -3044,6 +3047,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1825004488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1825004485}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fb3335e91ec80a4082aa3616a029ee1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kampai.Game.DiscordLoginResumeMonitor
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
