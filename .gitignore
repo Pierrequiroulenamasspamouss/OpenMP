@@ -12,7 +12,8 @@ fmod_editor.log
 archive
 .vs
 .env
-Minionsparadise-old
 *.pyc
 __pycache__
 test.txt
+ProjectSettings/
+Packages
