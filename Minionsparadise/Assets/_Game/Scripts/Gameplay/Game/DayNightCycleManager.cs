@@ -28,13 +28,19 @@ namespace Kampai.Game {
         private AudioSource _nightAudioSource;
         private AudioClip _nightClip;
         private bool _isPlayingCustomNightMusic;
+        private bool _targetNightMusicState;
+        private bool _musicStateInitialized;
+        private Coroutine _musicTransitionCoroutine;
+
+        private const float FADE_OUT_DURATION = 2.0f;
+        private const float FADE_IN_DURATION = 1.0f;
 
         public bool IsPlayingCustomNightMusic {
             get { return _isPlayingCustomNightMusic; }
         }
 
         public void RefreshNightMusicVolume() {
-            if (_isPlayingCustomNightMusic && _nightAudioSource != null) {
+            if (_musicTransitionCoroutine == null && _isPlayingCustomNightMusic && _nightAudioSource != null) {
                 _nightAudioSource.volume = GetTargetMusicVolume();
             }
         }
@@ -63,9 +69,27 @@ namespace Kampai.Game {
         }
 
         void OnDestroy() {
-            if (_isPlayingCustomNightMusic) {
+            if (_musicTransitionCoroutine != null) {
+                StopCoroutine(_musicTransitionCoroutine);
+                _musicTransitionCoroutine = null;
+            }
+            if (_isPlayingCustomNightMusic || _targetNightMusicState) {
+                SetFmodMusicFaderLevel(GetTargetMusicVolume());
                 SetFmodMusicBusMuted(global::Kampai.Audio.AudioSettingsModel.MusicMuted);
                 _isPlayingCustomNightMusic = false;
+            }
+        }
+
+        private void EnsureNightAudioSource() {
+            if (_nightClip == null) {
+                _nightClip = Resources.Load<AudioClip>("NightTheme");
+            }
+            if (_nightClip != null && _nightAudioSource == null) {
+                _nightAudioSource = gameObject.AddComponent<AudioSource>();
+                _nightAudioSource.loop = true;
+                _nightAudioSource.playOnAwake = false;
+                _nightAudioSource.spatialBlend = 0f;
+                _nightAudioSource.clip = _nightClip;
             }
         }
 
@@ -73,35 +97,100 @@ namespace Kampai.Game {
             bool customEnabled = prefsService != null && prefsService.GetDevicePrefs() != null && prefsService.GetDevicePrefs().CustomNightMusic_Pref;
             bool shouldPlay = isNight && customEnabled;
 
-            if (shouldPlay != _isPlayingCustomNightMusic) {
+            if (!_musicStateInitialized) {
+                _musicStateInitialized = true;
+                _targetNightMusicState = shouldPlay;
                 if (shouldPlay) {
-                    if (_nightClip == null) {
-                        _nightClip = Resources.Load<AudioClip>("NightTheme");
-                    }
-                    if (_nightClip != null) {
-                        if (_nightAudioSource == null) {
-                            _nightAudioSource = gameObject.AddComponent<AudioSource>();
-                            _nightAudioSource.loop = true;
-                            _nightAudioSource.playOnAwake = false;
-                            _nightAudioSource.spatialBlend = 0f;
-                        }
-                        _nightAudioSource.clip = _nightClip;
+                    EnsureNightAudioSource();
+                    if (_nightAudioSource != null) {
                         _nightAudioSource.volume = GetTargetMusicVolume();
                         _nightAudioSource.Play();
                         SetFmodMusicBusMuted(true);
                         _isPlayingCustomNightMusic = true;
                     }
-                } else {
-                    if (_nightAudioSource != null && _nightAudioSource.isPlaying) {
-                        _nightAudioSource.Stop();
-                    }
-                    SetFmodMusicBusMuted(global::Kampai.Audio.AudioSettingsModel.MusicMuted);
-                    _isPlayingCustomNightMusic = false;
                 }
-            } else if (_isPlayingCustomNightMusic && _nightAudioSource != null) {
+                return;
+            }
+
+            if (shouldPlay != _targetNightMusicState) {
+                _targetNightMusicState = shouldPlay;
+                if (_musicTransitionCoroutine != null) {
+                    StopCoroutine(_musicTransitionCoroutine);
+                }
+                _musicTransitionCoroutine = StartCoroutine(TransitionMusicCoroutine(shouldPlay));
+            } else if (_musicTransitionCoroutine == null && _isPlayingCustomNightMusic && _nightAudioSource != null) {
                 _nightAudioSource.volume = GetTargetMusicVolume();
                 SetFmodMusicBusMuted(true);
             }
+        }
+
+        private System.Collections.IEnumerator TransitionMusicCoroutine(bool toNight) {
+            if (toNight) {
+                EnsureNightAudioSource();
+                if (_nightAudioSource == null) {
+                    _musicTransitionCoroutine = null;
+                    yield break;
+                }
+
+                // 2s fade-out of day FMOD music
+                float startVol = GetTargetMusicVolume();
+                float elapsed = 0f;
+                while (elapsed < FADE_OUT_DURATION) {
+                    elapsed += Time.unscaledDeltaTime;
+                    float t = Mathf.Clamp01(elapsed / FADE_OUT_DURATION);
+                    SetFmodMusicFaderLevel(Mathf.Lerp(startVol, 0f, t));
+                    yield return null;
+                }
+                SetFmodMusicFaderLevel(0f);
+                SetFmodMusicBusMuted(true);
+                SetFmodMusicFaderLevel(GetTargetMusicVolume());
+
+                // 1s fade-in of night AudioSource
+                _nightAudioSource.volume = 0f;
+                if (!_nightAudioSource.isPlaying) {
+                    _nightAudioSource.Play();
+                }
+                _isPlayingCustomNightMusic = true;
+
+                elapsed = 0f;
+                while (elapsed < FADE_IN_DURATION) {
+                    elapsed += Time.unscaledDeltaTime;
+                    float t = Mathf.Clamp01(elapsed / FADE_IN_DURATION);
+                    _nightAudioSource.volume = Mathf.Lerp(0f, GetTargetMusicVolume(), t);
+                    yield return null;
+                }
+                _nightAudioSource.volume = GetTargetMusicVolume();
+            } else {
+                // 2s fade-out of night AudioSource
+                if (_nightAudioSource != null && _nightAudioSource.isPlaying) {
+                    float startVol = _nightAudioSource.volume;
+                    float elapsed = 0f;
+                    while (elapsed < FADE_OUT_DURATION) {
+                        elapsed += Time.unscaledDeltaTime;
+                        float t = Mathf.Clamp01(elapsed / FADE_OUT_DURATION);
+                        _nightAudioSource.volume = Mathf.Lerp(startVol, 0f, t);
+                        yield return null;
+                    }
+                    _nightAudioSource.volume = 0f;
+                    _nightAudioSource.Stop();
+                }
+                _isPlayingCustomNightMusic = false;
+
+                // 1s fade-in of day FMOD music
+                SetFmodMusicFaderLevel(0f);
+                SetFmodMusicBusMuted(global::Kampai.Audio.AudioSettingsModel.MusicMuted);
+
+                float elapsedIn = 0f;
+                while (elapsedIn < FADE_IN_DURATION) {
+                    elapsedIn += Time.unscaledDeltaTime;
+                    float t = Mathf.Clamp01(elapsedIn / FADE_IN_DURATION);
+                    SetFmodMusicFaderLevel(Mathf.Lerp(0f, GetTargetMusicVolume(), t));
+                    yield return null;
+                }
+                SetFmodMusicFaderLevel(GetTargetMusicVolume());
+            }
+
+            _musicTransitionCoroutine = null;
         }
 
         private float GetTargetMusicVolume() {
@@ -110,6 +199,17 @@ namespace Kampai.Game {
                 return Mathf.Clamp01(prefsService.GetDevicePrefs().MusicVolume);
             }
             return 1f;
+        }
+
+        private void SetFmodMusicFaderLevel(float level) {
+            if (FMOD_StudioSystem.instance == null) return;
+            global::FMOD.Studio.System system = FMOD_StudioSystem.instance.System;
+            if (system == null) return;
+            global::FMOD.Studio.Bus bus;
+            system.getBus("bus:/Non-Diegetic/u_Music", out bus);
+            if (bus != null) {
+                bus.setFaderLevel(level);
+            }
         }
 
         private void SetFmodMusicBusMuted(bool mute) {

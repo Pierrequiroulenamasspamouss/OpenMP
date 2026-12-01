@@ -125,10 +125,8 @@ Shader "Kampai/Animated/AnimVert_wDistort" {
                 // Définition des couleurs
                 half4 baseColor = half4(0.5, 0.5, 0.5, 0.0);
                 half4 textureColor = texBlue * i.color;
-                
-                // --- Night Mode Injection (Apply only to visible texture before blending) ---
-                textureColor.rgb = ApplyKampaiNight(textureColor.rgb, _NightGlow);
-                
+                // Do not apply ApplyKampaiNight here: 2x multiplicative blend (DstColor SrcColor) expects 0.5 neutral modulation; night tint is already on the underlying water.
+
                 // Mélange final avec l'Alpha dynamique
                 half blendAlpha = i.color.a * _FadeAlpha;
                 return lerp(baseColor, textureColor, blendAlpha);
@@ -193,10 +191,8 @@ Shader "Kampai/Animated/AnimVert_wDistort" {
                 
                 half4 baseColor = half4(0.5, 0.5, 0.5, 0.0);
                 half4 textureColor = texBlue * i.color;
-                
-                // --- Night Mode Injection (Apply only to visible texture before blending) ---
-                textureColor.rgb = ApplyKampaiNight(textureColor.rgb, _NightGlow);
-                
+                // Do not apply ApplyKampaiNight here (2x multiplicative blend).
+
                 half blendAlpha = i.color.a * _FadeAlpha;
                 return lerp(baseColor, textureColor, blendAlpha);
             }

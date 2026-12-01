@@ -108,10 +108,8 @@ Shader "Kampai/Animated/AnimVert_wScroll" {
                 
                 // Match AnimVert_wOverlay logic: lerp between vertex color and texture color based on vertex alpha
                 half3 finalRGB = lerp(i.color.rgb, texCol.rgb, i.color.aaa);
-                
-                // --- Night Mode Injection ---
-                finalRGB = ApplyKampaiNight(finalRGB, _NightGlow);
-                
+                // Do not apply ApplyKampaiNight here: 2x multiplicative blend (DstColor SrcColor) expects 0.5 neutral modulation; night tint is already on the underlying water.
+
                 return half4(finalRGB, i.color.a * _FadeAlpha);
             }
             ENDCG
@@ -165,10 +163,8 @@ Shader "Kampai/Animated/AnimVert_wScroll" {
                 half4 baseCol = half4(0.5, 0.5, 0.5, 1.0);
                 
                 half3 finalRGB = lerp(baseCol.rgb, texCol.rgb, i.color.aaa);
-                
-                // --- Night Mode Injection ---
-                finalRGB = ApplyKampaiNight(finalRGB, _NightGlow);
-                
+                // Do not apply ApplyKampaiNight here (2x multiplicative blend).
+
                 return half4(finalRGB, i.color.a * _FadeAlpha);
             }
             ENDCG
