@@ -109,7 +109,8 @@ Shader "Kampai/Standard/Texture_minusOffset1" {
             }
 
             half4 frag (v2f i) : SV_Target {
-                half4 texColor = tex2D(_MainTex, i.uv) * _Boost;
+                half4 texColor = tex2D(_MainTex, i.uv);
+                texColor.rgb *= _Boost;
                 half4 baseColor = texColor * i.color * _Color;
                 
                 half finalAlpha = baseColor.a + _Alpha;
