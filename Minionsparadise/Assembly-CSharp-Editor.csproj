@@ -49,6 +49,7 @@
      <Compile Include="Assets\_Game\Scripts\Editor\ClearUserPrefs.cs" />
      <Compile Include="Assets\_Game\Scripts\Editor\FMODMigrationUtil.cs" />
      <Compile Include="Assets\_Game\Scripts\Editor\FixMissingNormals.cs" />
+     <Compile Include="Assets\_Game\Scripts\Editor\FixTexturesTool.cs" />
      <Compile Include="Assets\_Game\Scripts\Editor\Kampai\KampaiSplineTool.cs" />
      <Compile Include="Assets\_Game\Scripts\Editor\KampaiAssetManifestGenerator.cs" />
      <Compile Include="Assets\_Game\Scripts\Editor\LocalizationSyncTool.cs" />

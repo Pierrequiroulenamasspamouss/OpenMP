@@ -609,10 +609,23 @@ namespace Kampai.UI.View
 			Debug.Log(string.Format("[ModsMediator] Target FPS set to: {0}", nextFps));
 		}
 
+		private bool IsChristmasEventActive()
+		{
+			bool isOffline = userSessionService != null && userSessionService.IsOffline;
+			if (!isOffline && playerService != null)
+			{
+				global::Kampai.Game.SpecialEventItem ev = playerService.GetFirstInstanceByDefinitionId<global::Kampai.Game.SpecialEventItem>(110000);
+				if (ev != null)
+				{
+					return !ev.HasEnded;
+				}
+			}
+			return PlayerPrefs.GetInt("xmas_event_override", 0) == 1;
+		}
+
 		private string GetChristmasEventButtonLabel()
 		{
-			bool active = PlayerPrefs.GetInt("xmas_event_override", 0) == 1;
-			return "XMAS EVENT: " + (active ? "ON" : "OFF");
+			return "XMAS EVENT: " + (IsChristmasEventActive() ? "ON" : "OFF");
 		}
 
 		private string GetLimitedBuildingsButtonLabel()
@@ -626,16 +639,25 @@ namespace Kampai.UI.View
 			if (Time.time - m_lastClickTime < CLICK_DEBOUNCE) return;
 			m_lastClickTime = Time.time;
 
-			bool current = PlayerPrefs.GetInt("xmas_event_override", 0) == 1;
+			bool current = IsChristmasEventActive();
 			bool newVal = !current;
 			PlayerPrefs.SetInt("xmas_event_override", newVal ? 1 : 0);
 			PlayerPrefs.Save();
+
+			if (playerService != null)
+			{
+				global::Kampai.Game.SpecialEventItem ev = playerService.GetFirstInstanceByDefinitionId<global::Kampai.Game.SpecialEventItem>(110000);
+				if (ev != null)
+				{
+					ev.HasEnded = !newVal;
+				}
+			}
 
 			soundFXSignal.Dispatch("Play_minion_confirm_select_01");
 			UpdateModButtonLabels();
 
 			string uid = (userSessionService != null && userSessionService.UserSession != null) ? userSessionService.UserSession.UserID : "1000000000";
-			CallDashboardApi("/api/dashboard/toggle_christmas_event", string.Format("{{\"uid\":\"{0}\"}}", uid));
+			CallDashboardApi("/api/dashboard/set_christmas_event", string.Format("{{\"uid\":\"{0}\",\"enabled\":{1}}}", uid, newVal ? 1 : 0));
 
 			if (gameContext != null && definitionService != null)
 			{
