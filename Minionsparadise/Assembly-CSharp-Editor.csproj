@@ -53,6 +53,7 @@
      <Compile Include="Assets\_Game\Scripts\Editor\Kampai\KampaiSplineTool.cs" />
      <Compile Include="Assets\_Game\Scripts\Editor\KampaiAssetManifestGenerator.cs" />
      <Compile Include="Assets\_Game\Scripts\Editor\LocalizationSyncTool.cs" />
+     <Compile Include="Assets\_Game\Scripts\Editor\MaterialEnums.cs" />
      <Compile Include="Assets\_Game\Scripts\Editor\SetRotateIconMask.cs" />
      <Compile Include="Assets\_Game\Scripts\UI\View\Editor\KampaiTools.cs" />
      <None Include="Assets\_Game\Content\Resources\Data\quest_scripts\quest_101112_pre.txt" />

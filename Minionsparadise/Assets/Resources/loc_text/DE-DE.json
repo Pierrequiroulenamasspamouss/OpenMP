@@ -4506,5 +4506,6 @@
   "version-info": "Version: ",
   "wrestler": "Glam Slammer",
   "wrestlerFarewell": "Bis bald, Glam Slammer!",
-  "wrestlerWelcome": "Glam Slammer ist eingetroffen!"
+  "wrestlerWelcome": "Glam Slammer ist eingetroffen!",
+  "SendChatMessage": "Senden"
 }

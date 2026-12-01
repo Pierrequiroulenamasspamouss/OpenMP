@@ -25,7 +25,6 @@ GameObject:
   m_PrefabInternal: {fileID: 100100000}
   m_Component:
   - 4: {fileID: 4943763912214956}
-  - 114: {fileID: 114312358153368128}
   m_Layer: 9
   m_Name: VFX
   m_TagString: Untagged
@@ -284,17 +283,6 @@ Transform:
   - {fileID: 4351455506917608}
   m_Father: {fileID: 4772685088764134}
   m_RootOrder: 0
---- !u!114 &114312358153368128
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1816964099049066}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name:
-  m_EditorClassIdentifier:
 --- !u!4 &4475843959697657
 Transform:
   m_ObjectHideFlags: 0

@@ -23139,5 +23139,6 @@
     "MaxLength": "0",
     "SourceComment": "",
     "Text": "Glam Slammer has arrived!"
-  }
+  },
+  "SendChatMessage": "Send"
 }
