@@ -43,11 +43,14 @@ namespace Kampai.UI.View
 		public global::Kampai.UI.View.SetNewUnlockForBuildMenuSignal setNewUnlockForBuildMenuSignal { get; set; }
 
 		[Inject]
+		public global::Kampai.UI.View.SetInventoryCountForBuildMenuSignal setInventoryCountForBuildMenuSignal { get; set; }
+
+		[Inject]
 		public global::Kampai.UI.View.UIModel uiModel { get; set; }
 
 		public override void OnRegister()
 		{
-			view.Init(setNewUnlockForBuildMenuSignal, removeUnlockForBuildMenuSignal);
+			view.Init(setNewUnlockForBuildMenuSignal, removeUnlockForBuildMenuSignal, setInventoryCountForBuildMenuSignal);
 			addTabSignal.AddListener(AddStoreTab);
 			clearTabsSignal.AddListener(OnClearTabs);
 			moveTabSignal.AddListener(ShowMenu);

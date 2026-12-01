@@ -80,10 +80,6 @@ namespace Kampai.UI
 					num += num2;
 				}
 			}
-			if (num > 0)
-			{
-				setInventoryCountForBuildMenuSignal.Dispatch(num);
-			}
 		}
 
 		public void SetStoreUnlockChecked()
@@ -335,30 +331,15 @@ namespace Kampai.UI
 					setNewUnlockForTabSignal.Dispatch(buttonView.Key, num4);
 				}
 			}
-			if (updateBadge && updateBuildMenuButton)
-			{
-				setNewUnlockForBuildMenuSignal.Dispatch(num);
-			}
 		}
 
 		public void AddUncheckedInventoryItem(global::Kampai.Game.StoreItemType type, int buildingDefinitionID)
 		{
-			if (localState.UncheckedInventoryItemOnTabs.ContainsKey(type))
-			{
-				if (!localState.UncheckedInventoryItemOnTabs[type].ContainsKey(buildingDefinitionID))
-				{
-					localState.UncheckedInventoryItemOnTabs[type][buildingDefinitionID] = false;
-				}
-				else
-				{
-					logger.Warning("Unchecked list already contains this item {0}", buildingDefinitionID);
-				}
-			}
-			else
+			if (!localState.UncheckedInventoryItemOnTabs.ContainsKey(type))
 			{
 				localState.UncheckedInventoryItemOnTabs[type] = new global::System.Collections.Generic.Dictionary<int, bool>();
-				localState.UncheckedInventoryItemOnTabs[type][buildingDefinitionID] = false;
 			}
+			localState.UncheckedInventoryItemOnTabs[type][buildingDefinitionID] = false;
 			int count = 0;
 			foreach (global::System.Collections.Generic.KeyValuePair<int, bool> item in localState.UncheckedInventoryItemOnTabs[type])
 			{
@@ -396,18 +377,6 @@ namespace Kampai.UI
 				{
 					logger.Warning("Unchecked list doesn't contain this item {0}", buildingDefinitionID);
 				}
-				int num = 0;
-				foreach (global::System.Collections.Generic.KeyValuePair<global::Kampai.Game.StoreItemType, global::System.Collections.Generic.IDictionary<int, bool>> uncheckedInventoryItemOnTab in localState.UncheckedInventoryItemOnTabs)
-				{
-					foreach (global::System.Collections.Generic.KeyValuePair<int, bool> item in uncheckedInventoryItemOnTab.Value)
-					{
-						if (!item.Value && playerService.GetUnlockedQuantityOfID(item.Key) > 0)
-						{
-							num++;
-						}
-					}
-				}
-				setInventoryCountForBuildMenuSignal.Dispatch(num);
 				PersistLocalState();
 			}
 			else

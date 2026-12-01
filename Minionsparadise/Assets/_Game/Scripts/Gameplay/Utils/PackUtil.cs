@@ -7,7 +7,7 @@ public static class PackUtil
 			return false;
 		}
 		int purchasedCount = playerService.GetPurchasedQuanityByUpsellID(packDefinition.ID);
-		if (packDefinition.ID == 50001 || packDefinition.LocalizedKey == "CodeRedemption")
+		if (packDefinition.ID == 50001 || (packDefinition.ID >= 55021 && packDefinition.ID <= 55035) || packDefinition.LocalizedKey == "CodeRedemption")
 		{
 			return purchasedCount >= 1;
 		}

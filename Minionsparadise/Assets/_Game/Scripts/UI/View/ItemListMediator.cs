@@ -252,6 +252,10 @@ namespace Kampai.UI.View
 				base.view.SetupButtonHeight(y, paddingInPixels);
 			}
 			buildMenuService.RetoreBuidMenuState(base.view.GetAllButtonViews());
+			foreach (global::Kampai.Game.StoreItemType key in storeTabs.Keys)
+			{
+				RefreshWhatButtonsShouldBeVisible(key);
+			}
 		}
 
 		private void SetDisplayOnStoreButtonViewCost(global::System.Collections.Generic.List<global::Kampai.UI.View.StoreButtonView> views, int buildingDefID)

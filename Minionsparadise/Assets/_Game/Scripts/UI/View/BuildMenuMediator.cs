@@ -138,7 +138,7 @@ namespace Kampai.UI.View
 
 		internal void ToInventory()
 		{
-			view.IncreaseBadgeCounter();
+			// Inventory badge count is synced from tab badges via AddUncheckedInventoryItem.
 		}
 
 		internal void RemoveUnlock(int count)
@@ -158,7 +158,7 @@ namespace Kampai.UI.View
 
 		internal void IncreaseInventoryCount()
 		{
-			view.IncreaseBadgeCounter();
+			// Inventory badge count is synced from tab badges via AddUncheckedInventoryItem.
 		}
 
 		internal void CloseAllMenu(global::UnityEngine.GameObject exception)

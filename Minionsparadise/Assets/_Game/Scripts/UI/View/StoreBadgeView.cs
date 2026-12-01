@@ -14,6 +14,30 @@ namespace Kampai.UI.View
 
 		private int inventoryCounter;
 
+		public int NewUnlockCount
+		{
+			get
+			{
+				return newUnlockCounter;
+			}
+		}
+
+		public int InventoryCount
+		{
+			get
+			{
+				return inventoryCounter;
+			}
+		}
+
+		public int DisplayedBadgeCount
+		{
+			get
+			{
+				return (newUnlockCounter > 0) ? newUnlockCounter : inventoryCounter;
+			}
+		}
+
 		public int CurrentBadgeCount
 		{
 			get
@@ -139,17 +163,22 @@ namespace Kampai.UI.View
 
 		internal void ToggleBadgeCounterVisibility(bool isHide)
 		{
-			inventoryCounter = 0;
-			base.gameObject.SetActive(!isHide && newUnlockCounter != 0);
+			int displayedCount = DisplayedBadgeCount;
+			base.gameObject.SetActive(!isHide && displayedCount > 0);
+			if (!isHide && displayedCount > 0)
+			{
+				HideInventoryObjects(newUnlockCounter == 0);
+				TempBadgeCount.text = displayedCount.ToString();
+			}
 		}
 
 		internal void EnableBadge(bool isEnabled)
 		{
-			int currentBadgeCount = CurrentBadgeCount;
-			if (currentBadgeCount > 0)
+			int displayedCount = DisplayedBadgeCount;
+			if (displayedCount > 0)
 			{
 				base.gameObject.SetActive(isEnabled);
-				TempBadgeCount.text = currentBadgeCount.ToString();
+				TempBadgeCount.text = displayedCount.ToString();
 			}
 		}
 
@@ -157,6 +186,7 @@ namespace Kampai.UI.View
 		{
 			if (ClearOnDisable)
 			{
+				inventoryCounter = 0;
 				ToggleBadgeCounterVisibility(true);
 			}
 		}

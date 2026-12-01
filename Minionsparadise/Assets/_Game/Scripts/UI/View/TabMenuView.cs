@@ -18,14 +18,17 @@ namespace Kampai.UI.View
 
 		private global::Kampai.UI.View.SetNewUnlockForBuildMenuSignal setNewUnlockForBuildMenuSignal;
 
+		private global::Kampai.UI.View.SetInventoryCountForBuildMenuSignal setInventoryCountForBuildMenuSignal;
+
 		private float savedButtonHeight = 100f;
 
 		private float savedPadding = 5f;
 
-		public void Init(global::Kampai.UI.View.SetNewUnlockForBuildMenuSignal setNewUnlockForBuildMenuSignal, global::Kampai.UI.View.RemoveUnlockForBuildMenuSignal removeUnlockForBuildMenuSignal)
+		public void Init(global::Kampai.UI.View.SetNewUnlockForBuildMenuSignal setNewUnlockForBuildMenuSignal, global::Kampai.UI.View.RemoveUnlockForBuildMenuSignal removeUnlockForBuildMenuSignal, global::Kampai.UI.View.SetInventoryCountForBuildMenuSignal setInventoryCountForBuildMenuSignal = null)
 		{
 			this.removeUnlockForBuildMenuSignal = removeUnlockForBuildMenuSignal;
 			this.setNewUnlockForBuildMenuSignal = setNewUnlockForBuildMenuSignal;
+			this.setInventoryCountForBuildMenuSignal = setInventoryCountForBuildMenuSignal;
 			animator = base.transform.GetComponentInParent<global::UnityEngine.Animator>();
 			StoreTitle.rectTransform.offsetMin = global::UnityEngine.Vector2.zero;
 			StoreTitle.rectTransform.offsetMax = global::UnityEngine.Vector2.zero;
@@ -51,7 +54,8 @@ namespace Kampai.UI.View
 			if (storeTabView != null)
 			{
 				storeTabView.SetBadgeCount(badgeCount);
-				oldBadgeCount[type] = badgeCount;
+				oldBadgeCount[type] = storeTabView.TabBadgeCount.DisplayedBadgeCount;
+				SyncBuildMenuBadge();
 			}
 		}
 
@@ -61,7 +65,8 @@ namespace Kampai.UI.View
 			if (storeTabView != null)
 			{
 				storeTabView.SetNewUnlockState(badgeCount);
-				oldBadgeCount[type] = badgeCount;
+				oldBadgeCount[type] = storeTabView.TabBadgeCount.DisplayedBadgeCount;
+				SyncBuildMenuBadge();
 			}
 		}
 
@@ -71,9 +76,53 @@ namespace Kampai.UI.View
 			if (storeTabView != null)
 			{
 				storeTabView.SetNewUnlockState(0);
-				int prevCount = oldBadgeCount.ContainsKey(type) ? oldBadgeCount[type] : 0;
-				oldBadgeCount[type] = 0;
-				removeUnlockForBuildMenuSignal.Dispatch(prevCount);
+				oldBadgeCount[type] = storeTabView.TabBadgeCount.DisplayedBadgeCount;
+				SyncBuildMenuBadge();
+			}
+		}
+
+		private void SyncBuildMenuBadge()
+		{
+			int totalUnlockCount = 0;
+			int totalInventoryCount = 0;
+			if (tabViews != null)
+			{
+				foreach (global::Kampai.UI.View.StoreTabView tabView in tabViews)
+				{
+					if (tabView != null && tabView.gameObject.activeSelf && tabView.TabBadgeCount != null)
+					{
+						if (tabView.TabBadgeCount.NewUnlockCount > 0)
+						{
+							totalUnlockCount += tabView.TabBadgeCount.NewUnlockCount;
+						}
+						else
+						{
+							totalInventoryCount += tabView.TabBadgeCount.InventoryCount;
+						}
+					}
+				}
+			}
+			if (totalUnlockCount > 0)
+			{
+				if (setNewUnlockForBuildMenuSignal != null)
+				{
+					setNewUnlockForBuildMenuSignal.Dispatch(totalUnlockCount + totalInventoryCount);
+				}
+				if (setInventoryCountForBuildMenuSignal != null)
+				{
+					setInventoryCountForBuildMenuSignal.Dispatch(0);
+				}
+			}
+			else
+			{
+				if (setNewUnlockForBuildMenuSignal != null)
+				{
+					setNewUnlockForBuildMenuSignal.Dispatch(0);
+				}
+				if (setInventoryCountForBuildMenuSignal != null)
+				{
+					setInventoryCountForBuildMenuSignal.Dispatch(totalInventoryCount);
+				}
 			}
 		}
 
@@ -182,6 +231,10 @@ namespace Kampai.UI.View
 				}
 				tabViews.Clear();
 			}
+			if (oldBadgeCount != null)
+			{
+				oldBadgeCount.Clear();
+			}
 			count = 0;
 			if (ScrollViewParent != null)
 			{
@@ -201,29 +254,26 @@ namespace Kampai.UI.View
 				}
 			}
 			LayoutTabs();
+			SyncBuildMenuBadge();
 		}
 
 		internal void HideBadge(global::Kampai.Game.StoreItemType type)
 		{
-			SetBadgeForStoreTab(type, 0);
-			if (oldBadgeCount.ContainsKey(type))
+			global::Kampai.UI.View.StoreTabView storeTabView = GetStoreTabView(type);
+			if (storeTabView != null)
 			{
-				removeUnlockForBuildMenuSignal.Dispatch(oldBadgeCount[type]);
-				oldBadgeCount[type] = 0;
+				storeTabView.SetBadgeCount(0);
+				storeTabView.SetNewUnlockState(0);
 			}
-			SetUnlockForTab(type, 0);
+			oldBadgeCount[type] = 0;
+			SyncBuildMenuBadge();
 		}
 
 		internal void ShowMenu(bool show)
 		{
 			if (show)
 			{
-				int num = 0;
-				foreach (global::System.Collections.Generic.KeyValuePair<global::Kampai.Game.StoreItemType, int> item in oldBadgeCount)
-				{
-					num += item.Value;
-				}
-				setNewUnlockForBuildMenuSignal.Dispatch(num);
+				SyncBuildMenuBadge();
 			}
 			animator.SetBool("OnOpenSubMenu", !show);
 		}

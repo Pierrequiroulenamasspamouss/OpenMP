@@ -57,6 +57,10 @@ namespace Kampai.UI.View
 		internal void IncreaseBadgeCounter()
 		{
 			StoreBadge.IncreaseBadgeCounter();
+			if (isOpen)
+			{
+				StoreBadge.ToggleBadgeCounterVisibility(true);
+			}
 		}
 
 		internal void ToggleBadgeCounterVisibility(bool isHide)
@@ -67,16 +71,28 @@ namespace Kampai.UI.View
 		internal void RemoveUnlockBadge(int count)
 		{
 			StoreBadge.RemoveUnlockBadge(count);
+			if (isOpen)
+			{
+				StoreBadge.ToggleBadgeCounterVisibility(true);
+			}
 		}
 
 		internal void SetUnlockBadge(int count)
 		{
 			StoreBadge.SetNewUnlockCounter(count);
+			if (isOpen)
+			{
+				StoreBadge.ToggleBadgeCounterVisibility(true);
+			}
 		}
 
 		internal void SetBadgeCount(int count)
 		{
 			StoreBadge.SetInventoryCount(count);
+			if (isOpen)
+			{
+				StoreBadge.ToggleBadgeCounterVisibility(true);
+			}
 		}
 
 		internal void Toggle(bool show)
