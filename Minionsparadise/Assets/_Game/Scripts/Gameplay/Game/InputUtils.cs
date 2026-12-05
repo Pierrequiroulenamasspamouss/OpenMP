@@ -55,6 +55,14 @@ namespace Kampai.Game
 
 		public static global::UnityEngine.Touch CreateTouch(int fingerId, global::UnityEngine.Vector2 position, global::UnityEngine.Vector2 deltaPosition, global::UnityEngine.TouchPhase phase)
 		{
+#if UNITY_2018_1_OR_NEWER
+			global::UnityEngine.Touch touch = default(global::UnityEngine.Touch);
+			touch.fingerId = fingerId;
+			touch.position = position;
+			touch.deltaPosition = deltaPosition;
+			touch.phase = phase;
+			return touch;
+#else
 			global::UnityEngine.Touch touch = default(global::UnityEngine.Touch);
 			object obj = touch;
 			m_FingerIdField.SetValue(obj, fingerId);
@@ -62,14 +70,16 @@ namespace Kampai.Game
 			m_PositionDeltaField.SetValue(obj, deltaPosition);
 			m_PhaseField.SetValue(obj, phase);
 			return (global::UnityEngine.Touch)obj;
+#endif
 		}
 
 		private static void UpdateTouchStates()
 		{
 			frameUpdated = global::UnityEngine.Time.frameCount;
-			for (int i = 0; i < global::UnityEngine.Input.touchCount; i++)
+			int rawTouchCount = global::Kampai.Game.KampaiInput.TouchCount;
+			for (int i = 0; i < rawTouchCount; i++)
 			{
-				global::UnityEngine.Touch touch = global::UnityEngine.Input.GetTouch(i);
+				global::UnityEngine.Touch touch = global::Kampai.Game.KampaiInput.GetTouch(i);
 				global::UnityEngine.TouchPhase phase = touch.phase;
 				int fingerId = touch.fingerId;
 				if (phase != global::UnityEngine.TouchPhase.Moved && phase != global::UnityEngine.TouchPhase.Stationary)
@@ -78,11 +88,11 @@ namespace Kampai.Game
 				}
 			}
 			int num = 0;
-			if (global::UnityEngine.Input.touchCount > 0)
+			if (rawTouchCount > 0)
 			{
-				for (int j = 0; j < global::UnityEngine.Input.touchCount; j++)
+				for (int j = 0; j < rawTouchCount; j++)
 				{
-					global::UnityEngine.Touch touch2 = global::UnityEngine.Input.GetTouch(j);
+					global::UnityEngine.Touch touch2 = global::Kampai.Game.KampaiInput.GetTouch(j);
 					if (!IsTouchCorrupted(touch2.fingerId))
 					{
 						touches[num] = touch2;
@@ -93,9 +103,9 @@ namespace Kampai.Game
 #if UNITY_EDITOR || UNITY_STANDALONE
 			else
 			{
-				float axis = global::UnityEngine.Input.GetAxis("Mouse ScrollWheel");
-				bool flag = global::UnityEngine.Input.GetKey(global::UnityEngine.KeyCode.LeftControl) || global::UnityEngine.Input.GetKey(global::UnityEngine.KeyCode.RightControl);
-				global::UnityEngine.Vector2 vector = global::UnityEngine.Input.mousePosition;
+				float axis = global::Kampai.Game.KampaiInput.GetMouseScrollY();
+				bool flag = global::Kampai.Game.KampaiInput.GetKey(global::UnityEngine.KeyCode.LeftControl) || global::Kampai.Game.KampaiInput.GetKey(global::UnityEngine.KeyCode.RightControl);
+				global::UnityEngine.Vector2 vector = global::Kampai.Game.KampaiInput.MousePosition;
 				if (flag && (axis != 0f || editorIsZooming))
 				{
 					global::UnityEngine.TouchPhase phase2;
@@ -124,22 +134,22 @@ namespace Kampai.Game
 				{
 					if (editorIsZooming)
 					{
-						global::UnityEngine.Vector2 vector3 = global::UnityEngine.Input.mousePosition;
+						global::UnityEngine.Vector2 vector3 = global::Kampai.Game.KampaiInput.MousePosition;
 						global::UnityEngine.Vector2 vector4 = new global::UnityEngine.Vector2(editorZoomDistance, 0f);
 						touches[num++] = CreateTouch(10, vector3 - vector4, global::UnityEngine.Vector2.zero, global::UnityEngine.TouchPhase.Ended);
 						touches[num++] = CreateTouch(11, vector3 + vector4, global::UnityEngine.Vector2.zero, global::UnityEngine.TouchPhase.Ended);
 						editorIsZooming = false;
 					}
-					if (global::UnityEngine.Input.GetMouseButtonDown(0) || global::UnityEngine.Input.GetMouseButton(0) || global::UnityEngine.Input.GetMouseButtonUp(0))
+					if (global::Kampai.Game.KampaiInput.GetMouseButtonDown(0) || global::Kampai.Game.KampaiInput.GetMouseButton(0) || global::Kampai.Game.KampaiInput.GetMouseButtonUp(0))
 					{
 						global::UnityEngine.TouchPhase phase3;
 						global::UnityEngine.Vector2 delta = global::UnityEngine.Vector2.zero;
-						if (global::UnityEngine.Input.GetMouseButtonDown(0))
+						if (global::Kampai.Game.KampaiInput.GetMouseButtonDown(0))
 						{
 							phase3 = global::UnityEngine.TouchPhase.Began;
 							lastMousePosition = vector;
 						}
-						else if (global::UnityEngine.Input.GetMouseButtonUp(0))
+						else if (global::Kampai.Game.KampaiInput.GetMouseButtonUp(0))
 						{
 							phase3 = global::UnityEngine.TouchPhase.Ended;
 							delta = vector - lastMousePosition;

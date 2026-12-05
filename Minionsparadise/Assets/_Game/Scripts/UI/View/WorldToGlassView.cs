@@ -135,7 +135,10 @@ namespace Kampai.UI.View
 				{
 					global::Kampai.Game.View.BuildingManagerView component = gameContext.injectionBinder.GetInstance<global::UnityEngine.GameObject>(global::Kampai.Game.GameElement.BUILDING_MANAGER).GetComponent<global::Kampai.Game.View.BuildingManagerView>();
 					global::Kampai.Game.View.BuildingObject buildingObject2 = component.GetScaffoldingBuildingObject(313) ?? component.GetBuildingObject(313);
-					return buildingObject2.IndicatorPosition;
+					if (buildingObject2 != null)
+					{
+						return buildingObject2.IndicatorPosition;
+					}
 				}
 				return characterObject.GetIndicatorPosition();
 			}
@@ -172,12 +175,18 @@ namespace Kampai.UI.View
 
 		internal void LateUpdate()
 		{
-			if (positionService == null || targetObject == null || !CanUpdate())
+			if (positionService == null || !CanUpdate())
 			{
 				Hide();
 				return;
 			}
-			global::Kampai.UI.PositionData positionData = positionService.GetPositionData(GetIndicatorPosition() + UIOffset);
+			global::UnityEngine.Vector3 indicatorPos = GetIndicatorPosition() + UIOffset;
+			if (float.IsNaN(indicatorPos.x) || float.IsNaN(indicatorPos.y) || float.IsNaN(indicatorPos.z) || (targetObject == null && indicatorPos == global::UnityEngine.Vector3.zero))
+			{
+				Hide();
+				return;
+			}
+			global::Kampai.UI.PositionData positionData = positionService.GetPositionData(indicatorPos);
 			OnUpdatePosition(positionData);
 			if (isForceHideEnabled)
 			{

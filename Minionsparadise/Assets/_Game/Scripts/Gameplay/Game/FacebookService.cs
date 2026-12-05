@@ -130,14 +130,19 @@ namespace Kampai.Game
 			logger.Debug("Discord: Login Source = {0}", LoginSource ?? "N/A");
 			if (!isKillSwitchEnabled)
 			{
-				if (localPersistence.GetData("SocialInProgress") != "True")
+				if (_useServerLogin || localPersistence.GetData("SocialInProgress") != "True")
 				{
 					localPersistence.PutData("SocialInProgress", "True");
 					_loginSuccessSignal = successSignal;
 					_loginFailureSignal = failureSignal;
 					if (_useServerLogin)
 					{
-						routineRunner.StartCoroutine(LogInViaServer());
+						if (_activeLoginCoroutine != null)
+						{
+							routineRunner.StopCoroutine(_activeLoginCoroutine);
+						}
+						_activeLoginCoroutine = LogInViaServer();
+						routineRunner.StartCoroutine(_activeLoginCoroutine);
 					}
 					else
 					{
@@ -169,26 +174,33 @@ namespace Kampai.Game
 				#if UNITY_ANDROID && !UNITY_EDITOR
 				try
 				{
+					global::UnityEngine.Application.OpenURL(url);
+					logger.Info("Discord: Opened URL via Application.OpenURL");
+					return;
+				}
+				catch (global::System.Exception e)
+				{
+					logger.Warning("Discord: Application.OpenURL failed: {0}. Falling back to Android Native Intent", e.Message);
+				}
+				try
+				{
 					using (var unityPlayer = new UnityEngine.AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+					using (var currentActivity = unityPlayer.GetStatic<UnityEngine.AndroidJavaObject>("currentActivity"))
+					using (var intentClass = new UnityEngine.AndroidJavaClass("android.content.Intent"))
+					using (var uriClass = new UnityEngine.AndroidJavaClass("android.net.Uri"))
+					using (var uri = uriClass.CallStatic<UnityEngine.AndroidJavaObject>("parse", url))
+					using (var intent = new UnityEngine.AndroidJavaObject("android.content.Intent", intentClass.GetStatic<string>("ACTION_VIEW"), uri))
 					{
-						using (var currentActivity = unityPlayer.GetStatic<UnityEngine.AndroidJavaObject>("currentActivity"))
-						{
-							using (var intentClass = new UnityEngine.AndroidJavaClass("android.content.Intent"))
-							{
-								using (var intent = new UnityEngine.AndroidJavaObject("android.content.Intent", intentClass.GetStatic<string>("ACTION_VIEW"), new UnityEngine.AndroidJavaClass("android.net.Uri").CallStatic<UnityEngine.AndroidJavaObject>("parse", url)))
-								{
-									intent.Call<UnityEngine.AndroidJavaObject>("addFlags", 0x10000000);
-									currentActivity.Call("startActivity", intent);
-									logger.Info("Discord: Opened URL via Android Native Intent");
-									return;
-								}
-							}
-						}
+						using (intent.Call<UnityEngine.AndroidJavaObject>("addCategory", intentClass.GetStatic<string>("CATEGORY_BROWSABLE"))) { }
+						using (intent.Call<UnityEngine.AndroidJavaObject>("addFlags", 0x10000000)) { }
+						currentActivity.Call("startActivity", intent);
+						logger.Info("Discord: Opened URL via Android Native Intent");
+						return;
 					}
 				}
 				catch (global::System.Exception e)
 				{
-					logger.Warning("Discord: Android Native Intent failed: {0}. Falling back to Application.OpenURL", e.Message);
+					logger.Warning("Discord: Android Native Intent failed: {0}", e.Message);
 				}
 				#elif UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
 				// Method 1: Process.Start with cmd (most reliable on Windows)
@@ -361,11 +373,14 @@ namespace Kampai.Game
 					SetInit();
 				}
 			}
-			catch (global::System.NotImplementedException)
+			catch (global::System.Exception ex)
 			{
-				logger.Info("Discord SDK implies NotImplementedException. Falling back to Server Login.");
+				logger.Info("Discord SDK init skipped/failed ({0}). Falling back to Server Login.", ex.GetType().Name);
 				_useServerLogin = true;
-				_initSuccessSignal.Dispatch(this);
+				if (_initSuccessSignal != null)
+				{
+					_initSuccessSignal.Dispatch(this);
+				}
 			}
 
 			_serverAccessToken = localPersistence.GetData("Discord_AccessToken");

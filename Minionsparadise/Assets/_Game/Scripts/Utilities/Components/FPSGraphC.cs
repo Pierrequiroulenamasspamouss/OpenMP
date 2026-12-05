@@ -962,20 +962,22 @@ public class FPSGraphC : global::UnityEngine.MonoBehaviour
 
 	public bool didPressOnGraph()
 	{
-		if (global::UnityEngine.Input.touchCount > 0 || global::UnityEngine.Input.GetMouseButtonDown(0))
+		int touchCount = global::Kampai.Game.KampaiInput.TouchCount;
+		if (touchCount > 0 || global::Kampai.Game.KampaiInput.GetMouseButtonDown(0))
 		{
 			global::UnityEngine.Rect rect = new global::UnityEngine.Rect(graphPosition.x * (w - (float)(graphMultiply * frameHistoryLength)), graphPosition.y * (h - (float)(graphMultiply * 107)), graphSizeGUI.width, 107 * graphMultiply);
-			if (global::UnityEngine.Input.touchCount > 0)
+			if (touchCount > 0)
 			{
-				for (int i = 0; i < global::UnityEngine.Input.touchCount; i++)
+				for (int i = 0; i < touchCount; i++)
 				{
-					if (global::UnityEngine.Input.touches[i].phase == global::UnityEngine.TouchPhase.Ended && checkWithinRect(global::UnityEngine.Input.touches[i].position, rect))
+					global::UnityEngine.Touch touch = global::Kampai.Game.KampaiInput.GetTouch(i);
+					if (touch.phase == global::UnityEngine.TouchPhase.Ended && checkWithinRect(touch.position, rect))
 					{
 						return true;
 					}
 				}
 			}
-			else if (global::UnityEngine.Input.GetMouseButtonDown(0) && checkWithinRect(global::UnityEngine.Input.mousePosition, rect))
+			else if (global::Kampai.Game.KampaiInput.GetMouseButtonDown(0) && checkWithinRect(global::Kampai.Game.KampaiInput.MousePosition, rect))
 			{
 				return true;
 			}

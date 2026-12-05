@@ -215,6 +215,23 @@ namespace Kampai.Game.View
 			}
 		}
 
+#if UNITY_2017_1_OR_NEWER
+		protected void ResetRootBoneIfNoRootMotion(global::UnityEngine.Transform rootBone)
+		{
+			// Unity 6 evaluates legacy RootT curves directly on :ROOT even when applyRootMotion is false.
+			// Preserve localPosition.y (used intentionally by seated/elevated animations like TikiBar) and only zero X/Z drift.
+			if (rootBone == null || animators == null || animators.Count == 0 || animators[0] == null || animators[0].applyRootMotion)
+			{
+				return;
+			}
+			global::UnityEngine.Vector3 localPosition = rootBone.localPosition;
+			if (localPosition.x != 0f || localPosition.z != 0f)
+			{
+				rootBone.localPosition = new global::UnityEngine.Vector3(0f, localPosition.y, 0f);
+			}
+		}
+#endif
+
 		public virtual void Idle()
 		{
 			currentAction = null;

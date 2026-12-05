@@ -122,7 +122,7 @@ namespace Kampai.Game.View
 		private global::UnityEngine.Vector3 GetCenter(bool centerY)
 		{
 			global::UnityEngine.Vector3 position = base.transform.position;
-			if (minColliderY != null)
+			if (minColliderY != null && minColliderY.enabled && minColliderY.bounds.size.sqrMagnitude > 0f)
 			{
 				return new global::UnityEngine.Vector3(minColliderY.bounds.center.x, (!centerY) ? minColliderY.bounds.max.y : minColliderY.bounds.center.y, minColliderY.bounds.center.z);
 			}
@@ -131,6 +131,24 @@ namespace Kampai.Game.View
 
 		protected virtual global::UnityEngine.Vector3 GetIndicatorPosition(bool centerY)
 		{
+			if (maxRendererY == null || !maxRendererY.enabled || maxRendererY.bounds.size.sqrMagnitude == 0f)
+			{
+				maxRendererY = null;
+				if (base.objectRenderers != null)
+				{
+					global::UnityEngine.Renderer[] array = base.objectRenderers;
+					foreach (global::UnityEngine.Renderer renderer in array)
+					{
+						if (renderer != null && renderer.enabled && renderer.bounds.size.sqrMagnitude > 0f)
+						{
+							if (maxRendererY == null || renderer.bounds.max.y > maxRendererY.bounds.max.y)
+							{
+								maxRendererY = renderer;
+							}
+						}
+					}
+				}
+			}
 			if (maxRendererY != null)
 			{
 				return new global::UnityEngine.Vector3(maxRendererY.bounds.center.x, (!centerY) ? maxRendererY.bounds.max.y : maxRendererY.bounds.center.y, maxRendererY.bounds.center.z);

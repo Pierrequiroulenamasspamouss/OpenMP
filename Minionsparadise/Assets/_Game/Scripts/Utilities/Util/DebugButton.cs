@@ -75,11 +75,11 @@ namespace Kampai.Util
 		private void Update()
 		{
 			bool pressed = false;
-			if (rightClickEnabled)
+			if (rightClickEnabled && global::Kampai.Game.KampaiInput.TouchCount > 0)
 			{
-				pressed = global::UnityEngine.Input.GetTouch(0).phase == global::UnityEngine.TouchPhase.Began;
+				pressed = global::Kampai.Game.KampaiInput.GetTouch(0).phase == global::UnityEngine.TouchPhase.Began;
 			}
-			debugPickService.OnGameInput(global::UnityEngine.Input.mousePosition, 0, pressed);
+			debugPickService.OnGameInput(global::Kampai.Game.KampaiInput.MousePosition, 0, pressed);
 		}
 
 		private void OnToggleRightClick()

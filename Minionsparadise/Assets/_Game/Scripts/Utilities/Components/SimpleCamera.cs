@@ -23,29 +23,30 @@ public class SimpleCamera : global::UnityEngine.MonoBehaviour
 
 	private void Update()
 	{
-		if (global::UnityEngine.Application.isMobilePlatform && global::UnityEngine.Input.touchCount > 0)
+		if (global::UnityEngine.Application.isMobilePlatform && global::Kampai.Game.KampaiInput.TouchCount > 0)
 		{
-			if (global::UnityEngine.Input.GetTouch(0).phase == global::UnityEngine.TouchPhase.Began)
+			global::UnityEngine.Touch touch = global::Kampai.Game.KampaiInput.GetTouch(0);
+			if (touch.phase == global::UnityEngine.TouchPhase.Began)
 			{
-				hitPosition = GroundPlaneRaycast(global::UnityEngine.Input.GetTouch(0).position);
+				hitPosition = GroundPlaneRaycast(touch.position);
 				velocity = global::UnityEngine.Vector3.zero;
 			}
-			else if (global::UnityEngine.Input.GetTouch(0).phase == global::UnityEngine.TouchPhase.Moved)
+			else if (touch.phase == global::UnityEngine.TouchPhase.Moved)
 			{
-				currentPosition = GroundPlaneRaycast(global::UnityEngine.Input.GetTouch(0).position);
+				currentPosition = GroundPlaneRaycast(touch.position);
 				velocity = hitPosition - currentPosition;
 			}
 		}
 		else if (global::UnityEngine.Application.isEditor)
 		{
-			if (global::UnityEngine.Input.GetMouseButtonDown(0))
+			if (global::Kampai.Game.KampaiInput.GetMouseButtonDown(0))
 			{
-				hitPosition = GroundPlaneRaycast(global::UnityEngine.Input.mousePosition);
+				hitPosition = GroundPlaneRaycast(global::Kampai.Game.KampaiInput.MousePosition);
 				velocity = global::UnityEngine.Vector3.zero;
 			}
-			else if (global::UnityEngine.Input.GetMouseButton(0))
+			else if (global::Kampai.Game.KampaiInput.GetMouseButton(0))
 			{
-				currentPosition = GroundPlaneRaycast(global::UnityEngine.Input.mousePosition);
+				currentPosition = GroundPlaneRaycast(global::Kampai.Game.KampaiInput.MousePosition);
 				velocity = hitPosition - currentPosition;
 			}
 		}

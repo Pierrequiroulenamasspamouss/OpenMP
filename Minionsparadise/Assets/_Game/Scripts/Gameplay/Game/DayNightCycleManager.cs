@@ -204,21 +204,21 @@ namespace Kampai.Game {
         private void SetFmodMusicFaderLevel(float level) {
             if (FMOD_StudioSystem.instance == null) return;
             global::FMOD.Studio.System system = FMOD_StudioSystem.instance.System;
-            if (system == null) return;
+            if (!global::Kampai.Util.FMODCompat.IsValid(system)) return;
             global::FMOD.Studio.Bus bus;
             system.getBus("bus:/Non-Diegetic/u_Music", out bus);
-            if (bus != null) {
-                bus.setFaderLevel(level);
+            if (global::Kampai.Util.FMODCompat.IsValid(bus)) {
+                global::Kampai.Util.FMODCompat.SetBusVolume(bus, level);
             }
         }
 
         private void SetFmodMusicBusMuted(bool mute) {
             if (FMOD_StudioSystem.instance == null) return;
             global::FMOD.Studio.System system = FMOD_StudioSystem.instance.System;
-            if (system == null) return;
+            if (!global::Kampai.Util.FMODCompat.IsValid(system)) return;
             global::FMOD.Studio.Bus bus;
             system.getBus("bus:/Non-Diegetic/u_Music", out bus);
-            if (bus != null) {
+            if (global::Kampai.Util.FMODCompat.IsValid(bus)) {
                 bus.setMute(mute);
             }
         }

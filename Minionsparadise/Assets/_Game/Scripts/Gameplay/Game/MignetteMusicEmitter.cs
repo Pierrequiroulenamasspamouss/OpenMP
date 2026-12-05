@@ -8,7 +8,7 @@ namespace Kampai.Game
 
 		public virtual void Update()
 		{
-			if (eventInstance == null || !eventInstance.isValid() || HasFinished())
+			if (!global::Kampai.Util.FMODCompat.IsValid(eventInstance) || HasFinished())
 			{
 				global::UnityEngine.Object.Destroy(base.gameObject);
 			}
@@ -16,7 +16,7 @@ namespace Kampai.Game
 
 		public bool IsValid()
 		{
-			return eventInstance != null && eventInstance.isValid();
+			return global::Kampai.Util.FMODCompat.IsValid(eventInstance);
 		}
 
 		public bool HasFinished()
@@ -73,14 +73,14 @@ namespace Kampai.Game
 
 		private void OnDestroy()
 		{
-			if (!isShuttingDown && eventInstance != null && eventInstance.isValid())
+			if (!isShuttingDown && global::Kampai.Util.FMODCompat.IsValid(eventInstance))
 			{
 				if (getPlaybackState() != global::FMOD.Studio.PLAYBACK_STATE.STOPPED)
 				{
 					ERRCHECK(eventInstance.stop(global::FMOD.Studio.STOP_MODE.IMMEDIATE));
 				}
 				ERRCHECK(eventInstance.release());
-				eventInstance = null;
+				global::Kampai.Util.FMODCompat.Clear(ref eventInstance);
 			}
 		}
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -157,8 +157,13 @@ namespace FMODUnity
 
                     var newEmitter = Undo.AddComponent<StudioEventEmitter>(parent);
                     newEmitter.Event = path;
+#if UNITY_6000_0_OR_NEWER
+                    newEmitter.PlayEvent = startOnAwake ? EmitterGameEvent.ObjectStart : EmitterGameEvent.None;
+                    newEmitter.StopEvent = startOnAwake ? EmitterGameEvent.ObjectDestroy : EmitterGameEvent.None;
+#else
                     newEmitter.PlayEvent = startOnAwake ? EmitterGameEvent.LevelStart : EmitterGameEvent.None;
                     newEmitter.PlayEvent = startOnAwake ? EmitterGameEvent.LevelEnd : EmitterGameEvent.None;
+#endif
                 }
 
 
@@ -168,6 +173,7 @@ namespace FMODUnity
                 {
                     GameObject parent = listener.gameObject;
 
+#if !UNITY_6000_0_OR_NEWER
                     foreach (var plugin in listener.pluginPaths)
                     {
                         if (!settings.Plugins.Contains(plugin))
@@ -175,6 +181,7 @@ namespace FMODUnity
                             settings.Plugins.Add(plugin);
                         }
                     }
+#endif
 
                     Undo.DestroyObjectImmediate(listener);
                     Undo.AddComponent<StudioListener>(parent);

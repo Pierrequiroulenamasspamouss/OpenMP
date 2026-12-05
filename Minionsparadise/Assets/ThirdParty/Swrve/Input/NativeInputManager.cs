@@ -22,17 +22,17 @@ namespace Swrve.Input
 
 		bool global::Swrve.Input.IInputManager.GetMouseButtonUp(int buttonId)
 		{
-			return !global::UnityEngine.Input.GetMouseButton(buttonId);
+			return !global::Kampai.Game.KampaiInput.GetMouseButton(buttonId);
 		}
 
 		bool global::Swrve.Input.IInputManager.GetMouseButtonDown(int buttonId)
 		{
-			return global::UnityEngine.Input.GetMouseButton(buttonId);
+			return global::Kampai.Game.KampaiInput.GetMouseButton(buttonId);
 		}
 
 		global::UnityEngine.Vector3 global::Swrve.Input.IInputManager.GetMousePosition()
 		{
-			global::UnityEngine.Vector3 mousePosition = global::UnityEngine.Input.mousePosition;
+			global::UnityEngine.Vector3 mousePosition = global::Kampai.Game.KampaiInput.MousePosition;
 			mousePosition.y = (float)global::UnityEngine.Screen.height - mousePosition.y;
 			return mousePosition;
 		}

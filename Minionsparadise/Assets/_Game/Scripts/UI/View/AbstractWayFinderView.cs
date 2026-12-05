@@ -173,24 +173,22 @@ namespace Kampai.UI.View
 
 		internal override void OnUpdatePosition(global::Kampai.UI.PositionData positionData)
 		{
+			global::UnityEngine.Vector3 targetPos;
 			if (Snappable || AvoidsHUD)
 			{
 				global::Kampai.UI.SnappablePositionData snappablePositionData = positionService.GetSnappablePositionData(positionData, global::Kampai.UI.ViewportBoundary.FULLSCREEN, true);
 				positionData = new global::Kampai.UI.PositionData(snappablePositionData);
-				if (Snappable)
-				{
-					m_transform.position = snappablePositionData.ClampedWorldPositionInUI;
-				}
-				else
-				{
-					m_transform.position = positionData.WorldPositionInUI;
-				}
+				targetPos = ((!Snappable) ? positionData.WorldPositionInUI : snappablePositionData.ClampedWorldPositionInUI);
 			}
 			else
 			{
-				m_transform.position = positionData.WorldPositionInUI;
+				targetPos = positionData.WorldPositionInUI;
 			}
-			m_transform.localPosition = VectorUtils.ZeroZ(m_transform.localPosition);
+			if (!float.IsNaN(targetPos.x) && !float.IsNaN(targetPos.y) && !float.IsNaN(targetPos.z) && !float.IsInfinity(targetPos.x) && !float.IsInfinity(targetPos.y) && !float.IsInfinity(targetPos.z))
+			{
+				m_transform.position = targetPos;
+				m_transform.localPosition = VectorUtils.ZeroZ(m_transform.localPosition);
+			}
 			if (positionData.IsVisible)
 			{
 				OnVisible();
@@ -221,10 +219,16 @@ namespace Kampai.UI.View
 			isTargetObjectVisible = false;
 			if (Snappable)
 			{
-				global::UnityEngine.Quaternion rotation = global::UnityEngine.Quaternion.LookRotation(direction, global::UnityEngine.Vector3.forward);
-				rotation.x = 0f;
-				rotation.y = 0f;
-				m_transform.rotation = rotation;
+				direction.z = 0f;
+				if (direction.sqrMagnitude > 1E-06f)
+				{
+					float angle = global::UnityEngine.Mathf.Atan2(direction.y, direction.x) * global::UnityEngine.Mathf.Rad2Deg + 90f;
+					m_transform.rotation = global::UnityEngine.Quaternion.Euler(0f, 0f, angle);
+				}
+				else
+				{
+					m_transform.rotation = global::UnityEngine.Quaternion.identity;
+				}
 			}
 			else
 			{

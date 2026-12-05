@@ -13,14 +13,14 @@ namespace Kampai.UI
 		public PositionData(global::UnityEngine.Vector3 worldPositionInUI, global::UnityEngine.Vector3 viewportPosition)
 		{
 			WorldPositionInUI = worldPositionInUI;
-			ViewportDirectionFromCenter = viewportPosition - new global::UnityEngine.Vector3(0.5f, 0.5f, viewportPosition.z);
 			if (viewportPosition.z < 0f)
 			{
-				viewportPosition.x *= -1f;
-				viewportPosition.y *= -1f;
+				viewportPosition.x = 1f - viewportPosition.x;
+				viewportPosition.y = 1f - viewportPosition.y;
 			}
+			ViewportDirectionFromCenter = new global::UnityEngine.Vector3(viewportPosition.x - 0.5f, viewportPosition.y - 0.5f, 0f);
 			ViewportPosition = viewportPosition;
-			IsVisible = viewportPosition.x >= 0f && viewportPosition.x <= 1f && viewportPosition.y >= 0f && viewportPosition.y <= 1f;
+			IsVisible = viewportPosition.z >= 0f && viewportPosition.x >= 0f && viewportPosition.x <= 1f && viewportPosition.y >= 0f && viewportPosition.y <= 1f;
 		}
 
 		public PositionData(global::Kampai.UI.SnappablePositionData data)

@@ -10,10 +10,10 @@ namespace Kampai.Game
 			string guid = fmodService.GetGuid(eventName);
 			if (emitter.path != null && emitter.path != guid)
 			{
-				if (emitter.evt != null)
+				if (global::Kampai.Util.FMODCompat.IsValid(emitter.evt))
 				{
 					emitter.evt.release();
-					emitter.evt = null;
+					global::Kampai.Util.FMODCompat.Clear(ref emitter.evt);
 				}
 				emitter.path = guid;
 			}

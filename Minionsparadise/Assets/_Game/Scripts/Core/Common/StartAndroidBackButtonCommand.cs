@@ -17,7 +17,7 @@ namespace Kampai.Common
 		{
 			while (true)
 			{
-				if (global::UnityEngine.Input.GetKeyDown(global::UnityEngine.KeyCode.Escape))
+				if (global::Kampai.Game.KampaiInput.GetKeyDown(global::UnityEngine.KeyCode.Escape))
 				{
 					androidBackButtonSignal.Dispatch();
 				}

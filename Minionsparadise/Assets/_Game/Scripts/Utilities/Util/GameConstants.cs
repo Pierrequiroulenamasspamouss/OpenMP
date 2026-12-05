@@ -3119,7 +3119,7 @@ namespace Kampai.Util
 
 		public static readonly string PRE_INSTALLED_DLC_PATH = global::UnityEngine.Application.streamingAssetsPath + "/DLC/";
 
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE
 		public static readonly string PRE_INSTALLED_FMOD_PATH = "FMOD/Windows/";
 #else
 		public static readonly string PRE_INSTALLED_FMOD_PATH = "FMOD/Android/";

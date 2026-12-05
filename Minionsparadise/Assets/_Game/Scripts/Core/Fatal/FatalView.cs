@@ -15,7 +15,7 @@ namespace Kampai.Fatal
 
 		private void Update()
 		{
-			if (global::UnityEngine.Input.GetKeyDown(global::UnityEngine.KeyCode.Escape))
+			if (global::Kampai.Game.KampaiInput.GetKeyDown(global::UnityEngine.KeyCode.Escape))
 			{
 				reInitializeGameSignal.Dispatch(string.Empty);
 			}

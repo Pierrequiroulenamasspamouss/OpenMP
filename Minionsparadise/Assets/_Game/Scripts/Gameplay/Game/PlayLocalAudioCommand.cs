@@ -10,7 +10,7 @@ namespace Kampai.Game
 		public void Execute(CustomFMOD_StudioEventEmitter emitter, string audioEvent, global::System.Collections.Generic.Dictionary<string, float> eventParameters)
 		{
 			global::FMOD.Studio.PLAYBACK_STATE state = global::FMOD.Studio.PLAYBACK_STATE.STOPPED;
-			if (emitter.evt != null)
+			if (global::Kampai.Util.FMODCompat.IsValid(emitter.evt))
 			{
 				emitter.evt.getPlaybackState(out state);
 			}
@@ -29,10 +29,10 @@ namespace Kampai.Game
 				}
 				if (emitter.path != null && emitter.path != guid)
 				{
-					if (emitter.evt != null)
+					if (global::Kampai.Util.FMODCompat.IsValid(emitter.evt))
 					{
 						emitter.evt.release();
-						emitter.evt = null;
+						global::Kampai.Util.FMODCompat.Clear(ref emitter.evt);
 					}
 					emitter.path = guid;
 				}

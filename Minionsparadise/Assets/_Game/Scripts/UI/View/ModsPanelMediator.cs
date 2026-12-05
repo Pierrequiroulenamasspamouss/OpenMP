@@ -552,18 +552,25 @@ namespace Kampai.UI.View
 			soundFXSignal.Dispatch("Play_minion_confirm_select_01");
 		}
 
-		private string GetFPSButtonLabel()
+		private static readonly int[] FPS_OPTIONS = new int[] { 30, 60, 120, 240, 560, 1000 };
+
+		private int GetSavedFPS()
 		{
-			int fps = 120;
 			if (prefs != null && prefs.GetDevicePrefs() != null)
 			{
 				int saved = prefs.GetDevicePrefs().TargetFPS_Pref;
 				if (saved != 0)
 				{
-					fps = saved;
+					return saved;
 				}
 			}
-			return "MAX FPS: " + ((fps == -1) ? "UNCAPPED" : fps.ToString());
+			return 120;
+		}
+
+		private string GetFPSButtonLabel()
+		{
+			int fps = GetSavedFPS();
+			return "MAX FPS: " + ((fps == -1 || fps >= 1000) ? "UNLIMITED" : fps.ToString());
 		}
 
 		private void OnFPSToggleClicked()
@@ -571,29 +578,9 @@ namespace Kampai.UI.View
 			if (Time.time - m_lastClickTime < CLICK_DEBOUNCE) return;
 			m_lastClickTime = Time.time;
 
-			int currentFps = 120;
-			if (prefs != null && prefs.GetDevicePrefs() != null)
-			{
-				int saved = prefs.GetDevicePrefs().TargetFPS_Pref;
-				if (saved != 0)
-				{
-					currentFps = saved;
-				}
-			}
-
-			int nextFps = 120;
-			if (currentFps == 120)
-			{
-				nextFps = 60;
-			}
-			else if (currentFps == 60)
-			{
-				nextFps = 30;
-			}
-			else
-			{
-				nextFps = 120;
-			}
+			int currentFps = GetSavedFPS();
+			int idx = global::System.Array.IndexOf(FPS_OPTIONS, currentFps);
+			int nextFps = FPS_OPTIONS[(idx >= 0) ? ((idx + 1) % FPS_OPTIONS.Length) : 0];
 
 			if (prefs != null && prefs.GetDevicePrefs() != null)
 			{

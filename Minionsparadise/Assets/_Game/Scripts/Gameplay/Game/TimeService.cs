@@ -14,8 +14,15 @@ namespace Kampai.Game
 
 		public TimeService()
 		{
-#if !UNITY_WEBPLAYER
-			startTime = global::System.Diagnostics.Process.GetCurrentProcess().StartTime;
+#if !UNITY_WEBPLAYER && !UNITY_ANDROID && !UNITY_IOS
+			try
+			{
+				startTime = global::System.Diagnostics.Process.GetCurrentProcess().StartTime;
+			}
+			catch
+			{
+				startTime = global::System.DateTime.Now;
+			}
 #else
 			startTime = global::System.DateTime.Now;
 #endif

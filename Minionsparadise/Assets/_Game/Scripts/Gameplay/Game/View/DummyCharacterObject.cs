@@ -69,6 +69,10 @@ namespace Kampai.Game.View
 
 		private global::Kampai.UI.DummyCharacterAnimationState animationState;
 
+#if UNITY_2017_1_OR_NEWER
+		private global::UnityEngine.Transform rootBoneTransform;
+#endif
+
 		public void Init(global::Kampai.Game.Character character, global::Kampai.Util.IKampaiLogger logger, global::Kampai.Common.IRandomService randomService, global::Kampai.Game.IDefinitionService definitinoService, global::System.Collections.Generic.List<global::Kampai.Game.Transaction.WeightedInstance> weightedInstanceList)
 		{
 			base.Init();
@@ -134,6 +138,9 @@ namespace Kampai.Game.View
 				logger.Error("Failed to get default runtime animator controller for {0}: asm name: {1}", character.Name, stateMachine);
 			}
 			global::UnityEngine.Transform rootBone = base.gameObject.transform.Find(GetRootJointPath());
+#if UNITY_2017_1_OR_NEWER
+			rootBoneTransform = (rootBone != null) ? rootBone.parent : null;
+#endif
 			global::UnityEngine.SkinnedMeshRenderer[] componentsInChildren = base.gameObject.GetComponentsInChildren<global::UnityEngine.SkinnedMeshRenderer>();
 			foreach (global::UnityEngine.SkinnedMeshRenderer skinnedMeshRenderer in componentsInChildren)
 			{
@@ -420,5 +427,13 @@ namespace Kampai.Game.View
 				base.gameObject.name = string.Format("Minion_{0}", character.ID);
 			}
 		}
+
+#if UNITY_2017_1_OR_NEWER
+		public override void LateUpdate()
+		{
+			base.LateUpdate();
+			ResetRootBoneIfNoRootMotion(rootBoneTransform);
+		}
+#endif
 	}
 }

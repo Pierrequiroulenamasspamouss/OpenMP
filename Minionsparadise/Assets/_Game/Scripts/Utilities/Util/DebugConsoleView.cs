@@ -50,7 +50,7 @@ namespace Kampai.Util
 			{
 				return;
 			}
-			if (global::UnityEngine.Input.GetKeyDown(global::UnityEngine.KeyCode.UpArrow) || global::UnityEngine.Input.GetKeyDown(global::UnityEngine.KeyCode.DownArrow))
+			if (global::Kampai.Game.KampaiInput.GetKeyDown(global::UnityEngine.KeyCode.UpArrow) || global::Kampai.Game.KampaiInput.GetKeyDown(global::UnityEngine.KeyCode.DownArrow))
 			{
 				arrowDown = true;
 			}
@@ -58,7 +58,7 @@ namespace Kampai.Util
 			{
 				return;
 			}
-			if (global::UnityEngine.Input.GetKeyUp(global::UnityEngine.KeyCode.UpArrow))
+			if (global::Kampai.Game.KampaiInput.GetKeyUp(global::UnityEngine.KeyCode.UpArrow))
 			{
 				if (stackIndex != 0)
 				{
@@ -68,7 +68,7 @@ namespace Kampai.Util
 					arrowDown = false;
 				}
 			}
-			else if (global::UnityEngine.Input.GetKeyUp(global::UnityEngine.KeyCode.DownArrow) && stackIndex < commandStack.Count - 1)
+			else if (global::Kampai.Game.KampaiInput.GetKeyUp(global::UnityEngine.KeyCode.DownArrow) && stackIndex < commandStack.Count - 1)
 			{
 				stackIndex++;
 				inputField.text = commandStack[stackIndex];

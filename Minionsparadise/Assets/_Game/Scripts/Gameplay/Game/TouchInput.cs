@@ -55,10 +55,10 @@ namespace Kampai.Game
 				}
 				else if (isDeviceSamsung || global::UnityEngine.Application.isEditor)
 				{
-					bool isStylusActive = global::UnityEngine.Input.GetMouseButton(0);
+					bool isStylusActive = global::Kampai.Game.KampaiInput.GetMouseButton(0);
 					if (isStylusActive || wasStylusActive)
 					{
-						position = global::UnityEngine.Input.mousePosition;
+						position = global::Kampai.Game.KampaiInput.MousePosition;
 						touchCount = 1;
 						pressed = (wasStylusActive = isStylusActive);
 					}

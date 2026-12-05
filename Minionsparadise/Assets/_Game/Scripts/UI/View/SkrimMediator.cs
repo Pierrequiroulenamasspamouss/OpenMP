@@ -136,7 +136,7 @@ namespace Kampai.UI.View
 			{
 				onClickSkrimSignal.Dispatch();
 				global::System.Action action = model.RemoveTopUI();
-				if (!global::UnityEngine.Input.GetKeyDown(global::UnityEngine.KeyCode.Escape))
+				if (!global::Kampai.Game.KampaiInput.GetKeyDown(global::UnityEngine.KeyCode.Escape))
 				{
 					if (view.singleSkrimClose)
 					{

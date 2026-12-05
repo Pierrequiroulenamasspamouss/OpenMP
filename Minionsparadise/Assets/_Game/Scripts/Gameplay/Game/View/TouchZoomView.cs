@@ -44,7 +44,7 @@ namespace Kampai.Game.View
 		{
 			if (global::UnityEngine.Application.isEditor)
 			{
-				float axis = global::UnityEngine.Input.GetAxis("Mouse ScrollWheel");
+				float axis = global::Kampai.Game.KampaiInput.GetMouseScrollY();
 				if (axis != 0f)
 				{
 					velocity = new global::UnityEngine.Vector3(0f, axis * 100f, 0f);

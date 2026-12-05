@@ -93,6 +93,9 @@ namespace Kampai.Game.View
 		public override void LateUpdate()
 		{
 			base.LateUpdate();
+#if UNITY_2017_1_OR_NEWER
+			ResetRootBoneIfNoRootMotion((pelvisTransform != null) ? pelvisTransform.parent : null);
+#endif
 			if (animators != null && (animators[0].runtimeAnimatorController != cachedRuntimeController || defaultController != cachedDefaultController))
 			{
 				cachedRuntimeController = animators[0].runtimeAnimatorController;

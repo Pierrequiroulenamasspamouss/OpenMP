@@ -28,13 +28,13 @@ namespace Kampai.Game
 		{
 			while (true)
 			{
-				bool currentState = global::UnityEngine.Input.GetMouseButton(0);
+				bool currentState = global::Kampai.Game.KampaiInput.GetMouseButton(0);
 				int input = 0;
 				if (currentState)
 				{
 					input |= 1;
 				}
-				if (global::UnityEngine.Mathf.Abs(global::UnityEngine.Input.GetAxis("Mouse ScrollWheel")) > 0f)
+				if (global::UnityEngine.Mathf.Abs(global::Kampai.Game.KampaiInput.GetMouseScrollY()) > 0f)
 				{
 					input |= 2;
 				}
@@ -46,8 +46,9 @@ namespace Kampai.Game
 				{
 					pressed = false;
 				}
-				pickService.OnGameInput(global::UnityEngine.Input.mousePosition, input, pressed);
-				mignetteService.OnGameInput(global::UnityEngine.Input.mousePosition, input, pressed);
+				global::UnityEngine.Vector3 mousePos = global::Kampai.Game.KampaiInput.MousePosition;
+				pickService.OnGameInput(mousePos, input, pressed);
+				mignetteService.OnGameInput(mousePos, input, pressed);
 				previousState = currentState;
 				yield return null;
 			}

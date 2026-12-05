@@ -2,7 +2,7 @@ namespace Kampai.Util
 {
 	public static class MediaClient
 	{
-#if !UNITY_WEBPLAYER && !UNITY_EDITOR && !UNITY_STANDALONE_WIN
+#if !UNITY_WEBPLAYER && !UNITY_EDITOR && !UNITY_STANDALONE
 		[global::System.Runtime.InteropServices.DllImport("media_client")]
 		public static extern int media_client_start(global::System.IntPtr log_handler, int log_severity);
 

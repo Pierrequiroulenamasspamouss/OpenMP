@@ -6,7 +6,7 @@ namespace Kampai.Game.View
 
 		protected override bool IsInputDone()
 		{
-			if (global::UnityEngine.Mathf.Abs(global::UnityEngine.Input.GetAxis("Mouse ScrollWheel")) < 1E-07f)
+			if (global::UnityEngine.Mathf.Abs(global::Kampai.Game.KampaiInput.GetMouseScrollY()) < 1E-07f)
 			{
 				frameCount++;
 			}
@@ -29,7 +29,7 @@ namespace Kampai.Game.View
 			hitPosition = mouseRay.GetPoint(hitDistance);
 			global::UnityEngine.Vector3 v = base.transform.worldToLocalMatrix.MultiplyPoint3x4(hitPosition);
 			base.transform.localToWorldMatrix.MultiplyVector(v);
-			velocity = new global::UnityEngine.Vector3(0f, global::UnityEngine.Input.GetAxis("Mouse ScrollWheel") * 2000f, 0f);
+			velocity = new global::UnityEngine.Vector3(0f, global::Kampai.Game.KampaiInput.GetMouseScrollY() * 2000f, 0f);
 		}
 	}
 }

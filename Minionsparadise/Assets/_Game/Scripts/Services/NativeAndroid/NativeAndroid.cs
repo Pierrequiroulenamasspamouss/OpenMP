@@ -20,7 +20,11 @@ namespace Kampai.Util
 
 		public string BundleIdentifier
 		{
+#if UNITY_5_6_OR_NEWER
+			get { return global::UnityEngine.Application.identifier; }
+#else
 			get { return global::UnityEngine.Application.bundleIdentifier; }
+#endif
 		}
 
 		public bool IsUserMusicPlaying()

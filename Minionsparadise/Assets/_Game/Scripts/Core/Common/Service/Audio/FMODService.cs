@@ -285,12 +285,12 @@ namespace Kampai.Common.Service.Audio
 
 		private global::FMOD.Studio.Bank LoadLocalBankAsync(string bankFile)
 		{
-			global::FMOD.Studio.Bank bank = null;
+			global::FMOD.Studio.Bank bank = default(global::FMOD.Studio.Bank);
 			global::FMOD.Studio.System system = FMOD_StudioSystem.instance.System;
-			if (system == null)
+			if (!global::Kampai.Util.FMODCompat.IsValid(system))
 			{
 				logger.Error("FMODService: Cannot load bank {0} because FMOD System is null", bankFile);
-				return null;
+				return default(global::FMOD.Studio.Bank);
 			}
 			global::FMOD.RESULT result = system.loadBankFile(bankFile, global::FMOD.Studio.LOAD_BANK_FLAGS.NONBLOCKING, out bank);
 			if (result == global::FMOD.RESULT.OK)

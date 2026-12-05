@@ -62,7 +62,7 @@ namespace Kampai.Util
         private static IKampaiLogger _logger;
         private static readonly AssetsCache _cachedObjects = new AssetsCache();
 
-#if UNITY_EDITOR || UNITY_STANDALONE_WIN || UNITY_ANDROID || UNITY_IOS
+#if UNITY_EDITOR || UNITY_STANDALONE || UNITY_ANDROID || UNITY_IOS
         private static Dictionary<string, string> _editorAssetPathMap;
         private static readonly object _initLock = new object();
         private static volatile bool _isInitialized = false;
@@ -244,7 +244,7 @@ namespace Kampai.Util
 
         public static bool FileExists(string path)
         {
-#if UNITY_EDITOR || UNITY_STANDALONE_WIN || UNITY_ANDROID || UNITY_IOS
+#if UNITY_EDITOR || UNITY_STANDALONE || UNITY_ANDROID || UNITY_IOS
             EnsureAssetMapInitialized();
             if (_editorAssetPathMap != null && _editorAssetPathMap.ContainsKey(Path.GetFileNameWithoutExtension(path)))
             {
@@ -346,7 +346,7 @@ namespace Kampai.Util
                 if (_logger != null) _logger.Debug(string.Format("  - No local path for '{0}'", path));
             }
 
-#if !(UNITY_EDITOR || UNITY_STANDALONE_WIN)
+#if !(UNITY_EDITOR || UNITY_STANDALONE)
             if (_logger != null) _logger.Debug(string.Format("  - Assets are expected to be local or in Resources. Skipping bundle check for '{0}'", path));
 #else
             if (_logger != null) _logger.Debug(string.Format("  - Skipping bundle check for '{0}' on Windows/Editor", path));

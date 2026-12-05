@@ -29,12 +29,12 @@ namespace Kampai.Game
 		public override void UpdateModule()
 		{
 			m_LastMousePosition = m_MousePosition;
-			m_MousePosition = global::UnityEngine.Input.mousePosition;
+			m_MousePosition = global::Kampai.Game.KampaiInput.MousePosition;
 		}
 
 		public override bool IsModuleSupported()
 		{
-			return m_AllowActivationOnStandalone || global::UnityEngine.Input.touchSupported;
+			return m_AllowActivationOnStandalone || global::Kampai.Game.KampaiInput.TouchSupported;
 		}
 
 		public override bool ShouldActivateModule()
@@ -45,7 +45,7 @@ namespace Kampai.Game
 			}
 			if (UseFakeInput())
 			{
-				bool mouseButtonDown = global::UnityEngine.Input.GetMouseButtonDown(0);
+				bool mouseButtonDown = global::Kampai.Game.KampaiInput.GetMouseButtonDown(0);
 				return mouseButtonDown | ((m_MousePosition - m_LastMousePosition).sqrMagnitude > 0f);
 			}
 			for (int i = 0; i < global::Kampai.Game.InputUtils.touchCount; i++)
@@ -61,7 +61,7 @@ namespace Kampai.Game
 
 		private bool UseFakeInput()
 		{
-			return !global::UnityEngine.Input.touchSupported;
+			return !global::Kampai.Game.KampaiInput.TouchSupported;
 		}
 
 		public override void Process()
@@ -79,11 +79,11 @@ namespace Kampai.Game
 		private void FakeTouches()
 		{
 			global::UnityEngine.TouchPhase phase;
-			if (global::UnityEngine.Input.GetMouseButtonDown(0))
+			if (global::Kampai.Game.KampaiInput.GetMouseButtonDown(0))
 			{
 				phase = global::UnityEngine.TouchPhase.Began;
 			}
-			else if (global::UnityEngine.Input.GetMouseButtonUp(0))
+			else if (global::Kampai.Game.KampaiInput.GetMouseButtonUp(0))
 			{
 				phase = global::UnityEngine.TouchPhase.Ended;
 			}
@@ -95,7 +95,7 @@ namespace Kampai.Game
 			{
 				phase = global::UnityEngine.TouchPhase.Stationary;
 			}
-			global::UnityEngine.Touch touch = global::Kampai.Game.InputUtils.CreateTouch(-1, global::UnityEngine.Input.mousePosition, m_MousePosition - m_LastMousePosition, phase);
+			global::UnityEngine.Touch touch = global::Kampai.Game.InputUtils.CreateTouch(-1, global::Kampai.Game.KampaiInput.MousePosition, m_MousePosition - m_LastMousePosition, phase);
 			bool pressed;
 			bool released;
 			global::UnityEngine.EventSystems.PointerEventData touchPointerEventData = GetTouchPointerEventData(touch, out pressed, out released);

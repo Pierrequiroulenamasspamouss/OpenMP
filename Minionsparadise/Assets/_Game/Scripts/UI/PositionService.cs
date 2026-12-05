@@ -45,8 +45,17 @@ namespace Kampai.UI
 
 		public global::Kampai.UI.PositionData GetPositionData(global::UnityEngine.Vector3 worldPosition)
 		{
+			if (MainCamera == null || UICamera == null)
+			{
+				return new global::Kampai.UI.PositionData(global::UnityEngine.Vector3.zero, global::UnityEngine.Vector3.zero);
+			}
 			global::UnityEngine.Vector3 vector = MainCamera.WorldToViewportPoint(worldPosition);
-			global::UnityEngine.Vector3 worldPositionInUI = UICamera.ViewportToWorldPoint(vector);
+			if (float.IsNaN(vector.x) || float.IsNaN(vector.y) || float.IsInfinity(vector.x) || float.IsInfinity(vector.y))
+			{
+				return new global::Kampai.UI.PositionData(global::UnityEngine.Vector3.zero, new global::UnityEngine.Vector3(0.5f, 0f, -1f));
+			}
+			global::UnityEngine.Vector3 uiViewport = new global::UnityEngine.Vector3(vector.x, vector.y, global::UnityEngine.Mathf.Max(UICamera.nearClipPlane, 1f));
+			global::UnityEngine.Vector3 worldPositionInUI = UICamera.ViewportToWorldPoint(uiViewport);
 			return new global::Kampai.UI.PositionData(worldPositionInUI, vector);
 		}
 
@@ -66,9 +75,24 @@ namespace Kampai.UI
 		public global::Kampai.UI.SnappablePositionData GetSnappablePositionData(global::Kampai.UI.PositionData normalPositionData, global::Kampai.UI.ViewportBoundary boundary, bool avoidHudElements = false)
 		{
 			global::UnityEngine.Vector3 viewportPosition = normalPositionData.ViewportPosition;
+			bool isVisible = viewportPosition.z >= 0f && boundary.Contains(new global::UnityEngine.Vector2(viewportPosition.x, viewportPosition.y));
+			if (viewportPosition.z < 0f)
+			{
+				global::UnityEngine.Vector2 dir = new global::UnityEngine.Vector2(viewportPosition.x - 0.5f, viewportPosition.y - 0.5f);
+				if (dir.sqrMagnitude < 1E-06f)
+				{
+					dir = global::UnityEngine.Vector2.down;
+				}
+				float scaleX = (global::UnityEngine.Mathf.Abs(dir.x) > 1E-06f) ? (0.5f / global::UnityEngine.Mathf.Abs(dir.x)) : float.MaxValue;
+				float scaleY = (global::UnityEngine.Mathf.Abs(dir.y) > 1E-06f) ? (0.5f / global::UnityEngine.Mathf.Abs(dir.y)) : float.MaxValue;
+				float scale = global::UnityEngine.Mathf.Min(scaleX, scaleY);
+				viewportPosition.x = 0.5f + dir.x * scale;
+				viewportPosition.y = 0.5f + dir.y * scale;
+			}
 			global::UnityEngine.Vector3 vector = ClampViewportPosition(viewportPosition, boundary, avoidHudElements);
+			vector.z = global::UnityEngine.Mathf.Max(UICamera.nearClipPlane, 1f);
 			global::UnityEngine.Vector3 clampedWorldPositionInUI = UICamera.ViewportToWorldPoint(vector);
-			return new global::Kampai.UI.SnappablePositionData(normalPositionData.WorldPositionInUI, clampedWorldPositionInUI, viewportPosition, vector);
+			return new global::Kampai.UI.SnappablePositionData(normalPositionData.WorldPositionInUI, clampedWorldPositionInUI, normalPositionData.ViewportPosition, vector, isVisible);
 		}
 
 		private global::Kampai.UI.ViewportBoundary GetViewportBoundary(global::UnityEngine.RectTransform transform)
@@ -133,8 +157,13 @@ namespace Kampai.UI
 						}
 						if (!isCircleShape)
 						{
-							global::Kampai.UI.ViewportBoundary viewportBoundary = GetViewportBoundary(gameObject.transform as global::UnityEngine.RectTransform);
-							if (viewportBoundary.Contains(viewportPosition))
+							global::UnityEngine.RectTransform rectTransform = gameObject.transform as global::UnityEngine.RectTransform;
+							if (rectTransform == null || rectTransform.rect.width <= 0f || rectTransform.rect.height <= 0f)
+							{
+								continue;
+							}
+							global::Kampai.UI.ViewportBoundary viewportBoundary = GetViewportBoundary(rectTransform);
+							if (viewportBoundary.Right > viewportBoundary.Left && viewportBoundary.Top > viewportBoundary.Bottom && viewportBoundary.Contains(viewportPosition))
 							{
 								viewportPosition = ClampViewportPositionForBoundary(x, y, viewportBoundary);
 							}
@@ -174,7 +203,8 @@ namespace Kampai.UI
 			vector2.z = 0f;
 			if (vector2.sqrMagnitude <= num * num)
 			{
-				global::UnityEngine.Vector3 position2 = position + vector2.normalized * num;
+				global::UnityEngine.Vector3 dir = (vector2.sqrMagnitude > 1E-06f) ? vector2.normalized : global::UnityEngine.Vector3.down;
+				global::UnityEngine.Vector3 position2 = position + dir * num;
 				result = UICamera.WorldToViewportPoint(position2);
 			}
 			return result;

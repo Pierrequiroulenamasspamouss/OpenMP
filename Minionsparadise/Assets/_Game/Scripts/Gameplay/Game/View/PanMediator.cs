@@ -175,8 +175,8 @@ namespace Kampai.Game.View
 
 		protected int GetFingerID()
 		{
-			int num = ((global::UnityEngine.Input.touchCount <= 0) ? (-1) : global::UnityEngine.Input.GetTouch(0).fingerId);
-			if (num == -1 && (deviceInformation.IsSamsung() || global::UnityEngine.Application.isEditor) && global::UnityEngine.Input.GetMouseButton(0))
+			int num = ((global::Kampai.Game.KampaiInput.TouchCount <= 0) ? (-1) : global::Kampai.Game.KampaiInput.GetTouch(0).fingerId);
+			if (num == -1 && (deviceInformation.IsSamsung() || global::UnityEngine.Application.isEditor) && global::Kampai.Game.KampaiInput.GetMouseButton(0))
 			{
 				num = int.MaxValue;
 			}

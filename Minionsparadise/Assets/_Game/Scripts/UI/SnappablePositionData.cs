@@ -14,19 +14,14 @@ namespace Kampai.UI
 
 		public bool IsVisible;
 
-		public SnappablePositionData(global::UnityEngine.Vector3 worldPositionInUI, global::UnityEngine.Vector3 clampedWorldPositionInUI, global::UnityEngine.Vector3 viewportPosition, global::UnityEngine.Vector3 clampedViewportPosition)
+		public SnappablePositionData(global::UnityEngine.Vector3 worldPositionInUI, global::UnityEngine.Vector3 clampedWorldPositionInUI, global::UnityEngine.Vector3 viewportPosition, global::UnityEngine.Vector3 clampedViewportPosition, bool isVisible)
 		{
 			WorldPositionInUI = worldPositionInUI;
-			ViewportDirectionFromCenter = viewportPosition - new global::UnityEngine.Vector3(0.5f, 0.5f, viewportPosition.z);
-			if (viewportPosition.z < 0f)
-			{
-				viewportPosition.x *= -1f;
-				viewportPosition.y *= -1f;
-			}
+			ViewportDirectionFromCenter = new global::UnityEngine.Vector3(viewportPosition.x - 0.5f, viewportPosition.y - 0.5f, 0f);
 			ViewportPosition = viewportPosition;
 			ClampedWorldPositionInUI = clampedWorldPositionInUI;
 			ClampedViewportPosition = clampedViewportPosition;
-			IsVisible = ViewportPosition == clampedViewportPosition;
+			IsVisible = isVisible;
 		}
 	}
 }

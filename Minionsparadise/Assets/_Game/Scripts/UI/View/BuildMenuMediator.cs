@@ -171,7 +171,7 @@ namespace Kampai.UI.View
 
 		internal void OnMenuButtonClicked()
 		{
-			if (global::UnityEngine.Input.touchCount <= 1)
+			if (global::Kampai.Game.KampaiInput.TouchCount <= 1)
 			{
 				telemetryService.Send_Telemetry_EVT_IGE_STORE_VISIT("Menu Button", "Building Menu");
 				moveSignal.Dispatch(!view.isOpen);
@@ -179,7 +179,7 @@ namespace Kampai.UI.View
 				{
 					buildMenuService.SetStoreUnlockChecked();
 					closeAllMenuSignal.Dispatch(base.gameObject);
-					global::UnityEngine.Input.multiTouchEnabled = true;
+					global::Kampai.Game.KampaiInput.SetMultiTouchEnabled(true);
 				}
 				openButtonClickedSignal.Dispatch();
 				uiModel.GoToInEffect = false;

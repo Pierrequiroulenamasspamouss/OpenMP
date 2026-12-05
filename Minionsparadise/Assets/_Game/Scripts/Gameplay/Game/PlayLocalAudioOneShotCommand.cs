@@ -10,10 +10,10 @@ namespace Kampai.Game
 			if (emitter != null)
 			{
 				emitter.Stop();
-				if (emitter.evt != null)
+				if (global::Kampai.Util.FMODCompat.IsValid(emitter.evt))
 				{
 					emitter.evt.release();
-					emitter.evt = null;
+					global::Kampai.Util.FMODCompat.Clear(ref emitter.evt);
 				}
 			}
 			emitter.path = fmodService.GetGuid(audioClip);

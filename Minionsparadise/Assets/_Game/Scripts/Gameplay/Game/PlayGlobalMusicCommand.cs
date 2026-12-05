@@ -37,10 +37,10 @@ namespace Kampai.Game
 				{
 					flag = true;
 					customFMOD_StudioEventEmitter.Stop();
-					if (customFMOD_StudioEventEmitter.evt != null)
+					if (global::Kampai.Util.FMODCompat.IsValid(customFMOD_StudioEventEmitter.evt))
 					{
 						customFMOD_StudioEventEmitter.evt.release();
-						customFMOD_StudioEventEmitter.evt = null;
+						global::Kampai.Util.FMODCompat.Clear(ref customFMOD_StudioEventEmitter.evt);
 					}
 					customFMOD_StudioEventEmitter.path = fmodService.GetGuid(audioSource);
 				}
